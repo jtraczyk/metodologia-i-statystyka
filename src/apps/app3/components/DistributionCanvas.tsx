@@ -480,31 +480,31 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
   return (
     <div
       ref={containerRef}
-      className="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col"
+      className="bg-white rounded-xl border border-[#cfd8dd] shadow-xs overflow-hidden flex flex-col"
     >
       {/* Chart Top Toolbar */}
-      <div className="px-3 sm:px-4 py-2 sm:py-2.5 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="px-3 sm:px-4 py-2 sm:py-2.5 bg-[#f4f6f7] border-b border-[#e2e7ea] flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-slate-800 text-xs sm:text-sm flex items-center gap-1.5">
-            <TrendingUp className="w-4 h-4 text-sky-600" />
+          <span className="font-semibold text-[#1f2d35] text-xs sm:text-sm flex items-center gap-1.5">
+            <TrendingUp className="w-4 h-4 text-[#344b57]" />
             <span className="hidden sm:inline">Wykres gęstości prawdopodobieństwa i histogram</span>
             <span className="sm:hidden">Rozkład prawdopodobieństwa</span>
           </span>
-          <span className="text-slate-400 hidden sm:inline">|</span>
-          <div className="flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 text-slate-600 font-medium text-[11px] sm:text-xs">
-              <span className="w-2 h-2 rounded-full bg-sky-500 inline-block"></span>
+          <span className="text-[#cfd8dd] hidden sm:inline">|</span>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[#344b57] font-medium text-[11px] sm:text-xs">
+              <span className="w-2.5 h-2.5 rounded-[2px] bg-[#344b57] inline-block"></span>
               {distACalc.config.name}
             </span>
             {(isDual || isTriple) && (
-              <span className="inline-flex items-center gap-1 text-slate-600 font-medium text-[11px] sm:text-xs">
-                <span className="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
+              <span className="inline-flex items-center gap-1.5 text-[#9a5508] font-medium text-[11px] sm:text-xs">
+                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#ef9421] inline-block"></span>
                 {distBCalc.config.name}
               </span>
             )}
             {isTriple && (
-              <span className="inline-flex items-center gap-1 text-slate-600 font-medium text-[11px] sm:text-xs">
-                <span className="w-2 h-2 rounded-full bg-purple-600 inline-block"></span>
+              <span className="inline-flex items-center gap-1.5 text-[#1f5e54] font-medium text-[11px] sm:text-xs">
+                <span className="w-2.5 h-2.5 rounded-[2px] bg-[#2a7b6f] inline-block"></span>
                 {distCCalc.config.name}
               </span>
             )}
@@ -512,12 +512,12 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
 
           {(displaySettings.showMean || displaySettings.showMedian || displaySettings.showMode) && (
             <>
-              <span className="text-slate-300 hidden xl:inline">|</span>
-              <div className="hidden xl:flex items-center gap-2 text-[11px] text-slate-500 font-medium">
+              <span className="text-[#cfd8dd] hidden xl:inline">|</span>
+              <div className="hidden xl:flex items-center gap-2 text-[11px] text-[#5a6c77] font-medium">
                 {displaySettings.showMean && (
                   <span className="flex items-center gap-1" title="Średnia arytmetyczna M - linia ciągła">
                     <svg width="14" height="4" className="inline-block">
-                      <line x1="0" y1="2" x2="14" y2="2" stroke="#64748b" strokeWidth="2" />
+                      <line x1="0" y1="2" x2="14" y2="2" stroke="#344b57" strokeWidth="2" />
                     </svg>
                     M (ciągła)
                   </span>
@@ -525,7 +525,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                 {displaySettings.showMedian && (
                   <span className="flex items-center gap-1" title="Mediana Mdn - linia kreskowana">
                     <svg width="14" height="4" className="inline-block">
-                      <line x1="0" y1="2" x2="14" y2="2" stroke="#64748b" strokeWidth="2" strokeDasharray="4 2" />
+                      <line x1="0" y1="2" x2="14" y2="2" stroke="#344b57" strokeWidth="2" strokeDasharray="4 2" />
                     </svg>
                     Mdn (kreskowana)
                   </span>
@@ -533,7 +533,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                 {displaySettings.showMode && (
                   <span className="flex items-center gap-1" title="Dominanta / Moda Mo - linia kropkowana">
                     <svg width="14" height="4" className="inline-block">
-                      <line x1="0" y1="2" x2="14" y2="2" stroke="#64748b" strokeWidth="2" strokeDasharray="1.5 2" />
+                      <line x1="0" y1="2" x2="14" y2="2" stroke="#344b57" strokeWidth="2" strokeDasharray="1.5 2" />
                     </svg>
                     Mo (kropkowana)
                   </span>
@@ -549,10 +549,10 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
           <button
             type="button"
             onClick={() => onUpdateDisplaySettings({ lockAxes: !displaySettings.lockAxes })}
-            className={`px-2 py-1 rounded-md font-medium transition-colors border flex items-center gap-1 text-[11px] sm:text-xs ${
+            className={`px-2 py-1 rounded-md font-medium transition-colors border flex items-center gap-1 text-[11px] sm:text-xs cursor-pointer ${
               displaySettings.lockAxes
-                ? 'bg-sky-100 text-sky-800 border-sky-300 font-bold'
-                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                ? 'bg-[#e8edf0] text-[#1f2d35] border-[#344b57]/40 font-bold'
+                : 'bg-white text-[#5a6c77] border-[#cfd8dd] hover:bg-[#fafbfc]'
             }`}
             title={
               displaySettings.lockAxes
@@ -561,9 +561,9 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
             }
           >
             {displaySettings.lockAxes ? (
-              <Lock className="w-3 h-3 text-sky-700" />
+              <Lock className="w-3 h-3 text-[#344b57]" />
             ) : (
-              <Unlock className="w-3 h-3 text-slate-400" />
+              <Unlock className="w-3 h-3 text-[#6d7b83]" />
             )}
             <span>{displaySettings.lockAxes ? 'Osie: Stałe' : 'Osie: Auto'}</span>
           </button>
@@ -572,14 +572,14 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
           <button
             type="button"
             onClick={() => onUpdateDisplaySettings({ showZScore: !displaySettings.showZScore })}
-            className={`px-2 py-1 rounded-md font-medium transition-colors border flex items-center gap-1 text-[11px] sm:text-xs ${
+            className={`px-2 py-1 rounded-md font-medium transition-colors border flex items-center gap-1 text-[11px] sm:text-xs cursor-pointer ${
               displaySettings.showZScore
-                ? 'bg-indigo-100 text-indigo-800 border-indigo-300 font-bold'
-                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                ? 'bg-[#eff6ff] text-[#1e3a8a] border-[#93c5fd] font-bold'
+                : 'bg-white text-[#5a6c77] border-[#cfd8dd] hover:bg-[#fafbfc]'
             }`}
             title="Włącz/wyłącz wizualizację pola prawdopodobieństwa P i wartości Z"
           >
-            <Calculator className="w-3 h-3 text-indigo-600" />
+            <Calculator className="w-3 h-3 text-[#2563eb]" />
             <span>Wartość Z & P</span>
           </button>
 
@@ -589,10 +589,10 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
             onClick={() =>
               onUpdateDisplaySettings({ showSigmaBands: !displaySettings.showSigmaBands })
             }
-            className={`px-2 py-1 rounded-md font-medium transition-colors border text-[11px] sm:text-xs ${
+            className={`px-2 py-1 rounded-md font-medium transition-colors border text-[11px] sm:text-xs cursor-pointer ${
               displaySettings.showSigmaBands
-                ? 'bg-sky-100 text-sky-800 border-sky-300'
-                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                ? 'bg-[#fef5e7] text-[#9a5508] border-[#f4cc92] font-bold'
+                : 'bg-white text-[#5a6c77] border-[#cfd8dd] hover:bg-[#fafbfc]'
             }`}
             title="Włącz/wyłącz podświetlenie reguły trzech sigm (±1σ, ±2σ, ±3σ)"
           >
@@ -605,10 +605,10 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
             onClick={() =>
               onUpdateDisplaySettings({ showHistogram: !displaySettings.showHistogram })
             }
-            className={`px-2 py-1 rounded-md font-medium transition-colors border text-[11px] sm:text-xs ${
+            className={`px-2 py-1 rounded-md font-medium transition-colors border text-[11px] sm:text-xs cursor-pointer ${
               displaySettings.showHistogram
-                ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                ? 'bg-[#ecf7f4] text-[#15453d] border-[#84c5ba] font-bold'
+                : 'bg-white text-[#5a6c77] border-[#cfd8dd] hover:bg-[#fafbfc]'
             }`}
             title="Pokaż lub ukryj histogram empirycznej próby"
           >
@@ -619,16 +619,16 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
           <button
             type="button"
             onClick={handleExportSvg}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-medium transition-colors text-[11px] sm:text-xs shadow-2xs"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-[#cfd8dd] text-[#344b57] hover:bg-[#e8edf0] font-medium transition-colors text-[11px] sm:text-xs shadow-2xs cursor-pointer"
             title="Pobierz wykres jako wektorowy plik SVG"
           >
-            <Download className="w-3 h-3 text-slate-500" />
+            <Download className="w-3 h-3 text-[#5a6c77]" />
             <span>Eksportuj SVG</span>
           </button>
         </div>
       </div>
 
-      {/* SVG Canvas Area - Responsive compact height for smartphones */}
+      {/* SVG Canvas Area */}
       <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] lg:aspect-[2/1] min-h-[220px] max-h-[440px] bg-white select-none">
         <svg
           ref={chartSvgRef}
@@ -639,40 +639,40 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
           onClick={handleSvgClick}
         >
           <defs>
-            {/* Gradients for Dist A and Dist B */}
+            {/* Gradients for Dist A (CRIDM Navy), Dist B (CRIDM Amber), Dist C (ANOVA2x2 Deep Teal) */}
             <linearGradient id="gradient-dist-a" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#009EE0" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#009EE0" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="#344b57" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#344b57" stopOpacity="0.02" />
             </linearGradient>
             <linearGradient id="gradient-dist-b" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#F29400" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#F29400" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="#ef9421" stopOpacity="0.30" />
+              <stop offset="100%" stopColor="#ef9421" stopOpacity="0.02" />
             </linearGradient>
             <linearGradient id="gradient-dist-c" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="#2a7b6f" stopOpacity="0.30" />
+              <stop offset="100%" stopColor="#2a7b6f" stopOpacity="0.02" />
             </linearGradient>
 
             {/* Sigma bands shading */}
             <linearGradient id="sigma-1-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0284c7" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#0284c7" stopOpacity="0.05" />
+              <stop offset="0%" stopColor="#344b57" stopOpacity="0.20" />
+              <stop offset="100%" stopColor="#344b57" stopOpacity="0.04" />
             </linearGradient>
             <linearGradient id="sigma-2-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0284c7" stopOpacity="0.12" />
-              <stop offset="100%" stopColor="#0284c7" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="#344b57" stopOpacity="0.11" />
+              <stop offset="100%" stopColor="#344b57" stopOpacity="0.02" />
             </linearGradient>
 
-            {/* Z-score probability region gradient */}
+            {/* Z-score probability region gradient (ANOVA2x2 Cobalt Blue) */}
             <linearGradient id="zscore-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#6366f1" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#6366f1" stopOpacity="0.12" />
+              <stop offset="0%" stopColor="#2563eb" stopOpacity="0.40" />
+              <stop offset="100%" stopColor="#2563eb" stopOpacity="0.10" />
             </linearGradient>
           </defs>
 
           {/* Grid lines */}
           {displaySettings.showGrid && (
-            <g className="grid-lines" stroke="#e2e8f0" strokeDasharray="3 3" strokeWidth="1">
+            <g className="grid-lines" stroke="#e2e7ea" strokeDasharray="3 3" strokeWidth="1">
               {/* Horizontal grid lines */}
               {yTicks.map((tick, i) => {
                 if (i === 0) return null;
@@ -700,7 +700,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                 return (
                   <path
                     d={generatePdfAreaPath(points)}
-                    fill="rgba(56, 189, 248, 0.08)"
+                    fill="rgba(52, 75, 87, 0.06)"
                   />
                 );
               })()}
@@ -715,7 +715,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                 return (
                   <path
                     d={generatePdfAreaPath(points)}
-                    fill="rgba(56, 189, 248, 0.14)"
+                    fill="rgba(52, 75, 87, 0.11)"
                   />
                 );
               })()}
@@ -730,7 +730,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                 return (
                   <path
                     d={generatePdfAreaPath(points)}
-                    fill="rgba(56, 189, 248, 0.22)"
+                    fill="rgba(52, 75, 87, 0.18)"
                   />
                 );
               })()}
@@ -748,7 +748,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                   <path
                     d={generatePdfAreaPath(points)}
                     fill="url(#zscore-grad)"
-                    stroke="#6366f1"
+                    stroke="#2563eb"
                     strokeWidth="1.5"
                   />
                 );
@@ -762,7 +762,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                   <path
                     d={generatePdfAreaPath(points)}
                     fill="url(#zscore-grad)"
-                    stroke="#6366f1"
+                    stroke="#2563eb"
                     strokeWidth="1.5"
                   />
                 );
@@ -782,7 +782,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                       <path
                         d={generatePdfAreaPath(leftPoints)}
                         fill="url(#zscore-grad)"
-                        stroke="#6366f1"
+                        stroke="#2563eb"
                         strokeWidth="1.5"
                       />
                     )}
@@ -790,7 +790,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                       <path
                         d={generatePdfAreaPath(rightPoints)}
                         fill="url(#zscore-grad)"
-                        stroke="#6366f1"
+                        stroke="#2563eb"
                         strokeWidth="1.5"
                       />
                     )}
@@ -808,7 +808,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                   <path
                     d={generatePdfAreaPath(points)}
                     fill="url(#zscore-grad)"
-                    stroke="#6366f1"
+                    stroke="#2563eb"
                     strokeWidth="1.5"
                   />
                 );
@@ -832,12 +832,12 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                     y={y}
                     width={barW}
                     height={Math.max(0, barH)}
-                    fill="rgba(0, 158, 224, 0.24)"
-                    stroke="#009EE0"
+                    fill="rgba(52, 75, 87, 0.20)"
+                    stroke="#344b57"
                     strokeWidth="1"
-                    strokeOpacity="0.7"
+                    strokeOpacity="0.65"
                     rx="1"
-                    className="transition-all hover:fill-sky-400/50 cursor-pointer"
+                    className="transition-all hover:opacity-80 cursor-pointer"
                     onMouseEnter={() =>
                       setHoveredBin({
                         distName: distACalc.config.name,
@@ -869,12 +869,12 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                     y={y}
                     width={barW}
                     height={Math.max(0, barH)}
-                    fill="rgba(242, 148, 0, 0.24)"
-                    stroke="#F29400"
+                    fill="rgba(239, 148, 33, 0.22)"
+                    stroke="#ef9421"
                     strokeWidth="1"
-                    strokeOpacity="0.7"
+                    strokeOpacity="0.75"
                     rx="1"
-                    className="transition-all hover:fill-amber-400/50 cursor-pointer"
+                    className="transition-all hover:opacity-80 cursor-pointer"
                     onMouseEnter={() =>
                       setHoveredBin({
                         distName: distBCalc.config.name,
@@ -906,12 +906,12 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                     y={y}
                     width={barW}
                     height={Math.max(0, barH)}
-                    fill="rgba(124, 58, 237, 0.24)"
-                    stroke="#7C3AED"
+                    fill="rgba(42, 123, 111, 0.22)"
+                    stroke="#2a7b6f"
                     strokeWidth="1"
-                    strokeOpacity="0.7"
+                    strokeOpacity="0.75"
                     rx="1"
-                    className="transition-all hover:fill-purple-400/50 cursor-pointer"
+                    className="transition-all hover:opacity-80 cursor-pointer"
                     onMouseEnter={() =>
                       setHoveredBin({
                         distName: distCCalc.config.name,
@@ -937,7 +937,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
               <path
                 d={generatePdfPath(distACalc.pdfPoints)}
                 fill="none"
-                stroke="#009EE0"
+                stroke="#344b57"
                 strokeWidth="2.8"
                 strokeLinecap="round"
               />
@@ -954,7 +954,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
               <path
                 d={generatePdfPath(distBCalc.pdfPoints)}
                 fill="none"
-                stroke="#F29400"
+                stroke="#ef9421"
                 strokeWidth="2.8"
                 strokeLinecap="round"
               />
@@ -971,7 +971,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
               <path
                 d={generatePdfPath(distCCalc.pdfPoints)}
                 fill="none"
-                stroke="#7C3AED"
+                stroke="#2a7b6f"
                 strokeWidth="2.8"
                 strokeLinecap="round"
               />
@@ -1140,7 +1140,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                 y1={margin.top}
                 x2={scaleX(zScoreData.x1)}
                 y2={scaleY(0)}
-                stroke="#4338ca"
+                stroke="#1d4ed8"
                 strokeWidth="2.5"
                 strokeDasharray="4 2"
               />
@@ -1148,7 +1148,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                 cx={scaleX(zScoreData.x1)}
                 cy={scaleY(0)}
                 r="4.5"
-                fill="#4338ca"
+                fill="#1d4ed8"
               />
 
               {/* Tag for X1 */}
@@ -1159,7 +1159,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                   width="76"
                   height="18"
                   rx="4"
-                  fill="#4338ca"
+                  fill="#1d4ed8"
                   className="shadow-xs"
                 />
                 <text
@@ -1182,7 +1182,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                     y1={margin.top}
                     x2={scaleX(zScoreData.x2)}
                     y2={scaleY(0)}
-                    stroke="#4338ca"
+                    stroke="#1d4ed8"
                     strokeWidth="2"
                     strokeDasharray="4 2"
                   />
@@ -1190,7 +1190,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                     cx={scaleX(zScoreData.x2)}
                     cy={scaleY(0)}
                     r="4"
-                    fill="#4338ca"
+                    fill="#1d4ed8"
                   />
                   <g transform={`translate(${scaleX(zScoreData.x2)}, ${margin.top + 30})`}>
                     <rect
@@ -1199,7 +1199,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                       width="76"
                       height="18"
                       rx="4"
-                      fill="#3730a3"
+                      fill="#1e3a8a"
                       className="shadow-xs"
                     />
                     <text
@@ -1257,7 +1257,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                 y1={margin.top}
                 x2={scaleX(hoverX)}
                 y2={scaleY(0)}
-                stroke="#475569"
+                stroke="#344b57"
                 strokeWidth="1.2"
                 strokeDasharray="4 2"
               />
@@ -1265,7 +1265,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
                 cx={scaleX(hoverX)}
                 cy={scaleY(0)}
                 r="4"
-                fill="#475569"
+                fill="#344b57"
               />
             </g>
           )}
@@ -1278,7 +1278,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
               y1={scaleY(0)}
               x2={width - margin.right}
               y2={scaleY(0)}
-              stroke="#64748b"
+              stroke="#5a6c77"
               strokeWidth="1.5"
             />
             {/* Y-axis line */}
@@ -1287,7 +1287,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
               y1={margin.top}
               x2={margin.left}
               y2={scaleY(0)}
-              stroke="#64748b"
+              stroke="#5a6c77"
               strokeWidth="1.5"
             />
 
@@ -1296,11 +1296,11 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
               const x = scaleX(tick);
               return (
                 <g key={`x-tick-${i}`} transform={`translate(${x}, ${scaleY(0)})`}>
-                  <line y1="0" y2="6" stroke="#64748b" strokeWidth="1.2" />
+                  <line y1="0" y2="6" stroke="#5a6c77" strokeWidth="1.2" />
                   <text
                     y="18"
                     textAnchor="middle"
-                    fill="#475569"
+                    fill="#455a66"
                     fontSize="11"
                     fontWeight="500"
                   >
@@ -1315,12 +1315,12 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
               const y = scaleY(tick);
               return (
                 <g key={`y-tick-${i}`} transform={`translate(${margin.left}, ${y})`}>
-                  <line x1="-5" x2="0" stroke="#64748b" strokeWidth="1.2" />
+                  <line x1="-5" x2="0" stroke="#5a6c77" strokeWidth="1.2" />
                   <text
                     x="-8"
                     y="4"
                     textAnchor="end"
-                    fill="#64748b"
+                    fill="#5a6c77"
                     fontSize="10"
                     fontWeight="500"
                   >
@@ -1335,7 +1335,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
               x={margin.left + plotWidth / 2}
               y={height - 18}
               textAnchor="middle"
-              fill="#1e293b"
+              fill="#1f2d35"
               fontSize="12"
               fontWeight="600"
               className="cursor-pointer"
@@ -1347,7 +1347,7 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
             <text
               transform={`translate(18, ${margin.top + plotHeight / 2}) rotate(-90)`}
               textAnchor="middle"
-              fill="#1e293b"
+              fill="#1f2d35"
               fontSize="12"
               fontWeight="600"
             >
@@ -1358,8 +1358,8 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
 
         {/* Floating Z-Score Probability Badge on Canvas */}
         {displaySettings.showZScore && (
-          <div className="absolute top-2.5 left-3 bg-indigo-950/90 text-white backdrop-blur-xs px-2.5 py-1 rounded-md shadow-xs border border-indigo-700/60 text-[11px] sm:text-xs font-mono flex items-center gap-1.5">
-            <Calculator className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
+          <div className="absolute top-2.5 left-3 bg-[#1f2d35]/95 text-white backdrop-blur-xs px-2.5 py-1 rounded-md shadow-xs border border-[#344b57] text-[11px] sm:text-xs font-mono tabular-nums flex items-center gap-1.5">
+            <Calculator className="w-3.5 h-3.5 text-[#93c5fd] shrink-0" />
             <span>
               {displaySettings.zProbMode === 'lessThan' &&
                 `p(X ≤ ${formatNum(zScoreData.x1, 1)}) = ${(zScoreData.prob * 100).toFixed(2)}%`}
@@ -1375,27 +1375,27 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
 
         {/* Hovered Bin Tooltip Card */}
         {hoveredBin && (
-          <div className="absolute top-3 right-4 bg-slate-900/90 text-white text-xs px-3 py-2 rounded-lg shadow-md pointer-events-none backdrop-blur-xs flex flex-col gap-1 border border-slate-700">
-            <span className="font-semibold text-sky-300">
+          <div className="absolute top-3 right-4 bg-[#1f2d35]/95 text-white text-xs px-3 py-2 rounded-lg shadow-md pointer-events-none backdrop-blur-xs flex flex-col gap-1 border border-[#344b57]">
+            <span className="font-semibold text-[#ef9421]">
               Przedział histogramu ({hoveredBin.distName})
             </span>
             <span>Zakres: {hoveredBin.range}</span>
             <span>
-              Liczebność: <strong>{hoveredBin.count}</strong> obs. ({formatNum(hoveredBin.percentage, 1)}%)
+              Liczebność: <strong className="font-mono tabular-nums">{hoveredBin.count}</strong> obs. ({formatNum(hoveredBin.percentage, 1)}%)
             </span>
-            <span>Gęstość: {formatNum(hoveredBin.density, 4)}</span>
+            <span className="font-mono tabular-nums">Gęstość: {formatNum(hoveredBin.density, 4)}</span>
           </div>
         )}
 
         {/* Dynamic Point Inspection Box */}
         {hoverX !== null && !hoveredBin && (
-          <div className="absolute bottom-16 right-4 bg-white/95 text-slate-800 text-xs px-3.5 py-2.5 rounded-lg shadow-md pointer-events-none border border-slate-200 flex flex-col gap-1">
-            <span className="font-bold text-slate-900 border-b border-slate-100 pb-1">
+          <div className="absolute bottom-16 right-4 bg-white/95 text-[#344b57] text-xs px-3.5 py-2.5 rounded-lg shadow-md pointer-events-none border border-[#cfd8dd] flex flex-col gap-1">
+            <span className="font-bold text-[#1f2d35] border-b border-[#e2e7ea] pb-1 font-mono tabular-nums">
               Punkt na osi: x = {formatNum(hoverX, 2)}
             </span>
-            <div className="flex items-center justify-between gap-4 text-sky-700">
+            <div className="flex items-center justify-between gap-4 text-[#344b57]">
               <span>{distACalc.config.name}:</span>
-              <span className="font-semibold">
+              <span className="font-semibold font-mono tabular-nums">
                 f(x) ≈ {formatNum(
                   distACalc.pdfPoints.find((p) => Math.abs(p.x - hoverX) < 0.5)?.y || 0,
                   4
@@ -1403,9 +1403,9 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
               </span>
             </div>
             {(isDual || isTriple) && (
-              <div className="flex items-center justify-between gap-4 text-amber-700">
+              <div className="flex items-center justify-between gap-4 text-[#9a5508]">
                 <span>{distBCalc.config.name}:</span>
-                <span className="font-semibold">
+                <span className="font-semibold font-mono tabular-nums">
                   f(x) ≈ {formatNum(
                     distBCalc.pdfPoints.find((p) => Math.abs(p.x - hoverX) < 0.5)?.y || 0,
                     4
@@ -1414,9 +1414,9 @@ export const DistributionCanvas: React.FC<DistributionCanvasProps> = ({
               </div>
             )}
             {isTriple && (
-              <div className="flex items-center justify-between gap-4 text-purple-700">
+              <div className="flex items-center justify-between gap-4 text-[#1f5e54]">
                 <span>{distCCalc.config.name}:</span>
-                <span className="font-semibold">
+                <span className="font-semibold font-mono tabular-nums">
                   f(x) ≈ {formatNum(
                     distCCalc.pdfPoints.find((p) => Math.abs(p.x - hoverX) < 0.5)?.y || 0,
                     4

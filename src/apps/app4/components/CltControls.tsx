@@ -17,6 +17,7 @@ import {
   CheckCircle,
 } from 'lucide-react';
 import { formatNum, studentTInv } from '../utils/statistics';
+import { MathFormula } from '../../../components/MathFormula';
 
 interface CltControlsProps {
   population: PopulationConfig;
@@ -61,30 +62,30 @@ export const CltControls: React.FC<CltControlsProps> = ({
   const confidencePercent = Math.round(confidenceLevel * 100);
 
   return (
-    <aside className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 flex flex-col gap-5 sticky top-20 text-slate-800">
+    <aside className="bg-white rounded-xl border border-[#cfd8dd] shadow-2xs p-4 sm:p-5 flex flex-col gap-5 sticky top-20 text-[#344b57]">
       {/* 1. PRIMARY SAMPLING ACTIONS (LOSOWANIE ZAWSZE POJEDYNCZEJ PRÓBKI: RĘCZNIE LUB AUTOMATYCZNIE) */}
       <div>
         <div className="flex items-center justify-between mb-2.5">
-          <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-            <Zap className="w-3.5 h-3.5 text-amber-600" />
+          <label className="text-xs font-bold uppercase tracking-wider text-[#344b57] flex items-center gap-1.5">
+            <Zap className="w-3.5 h-3.5 text-[#e28b1f]" />
             Menu losowania prób
           </label>
-          <span className="text-xs font-semibold text-slate-500">
-            Wylosowano prób: <strong className="text-slate-900 font-mono text-sm">{kSamples}</strong>
+          <span className="text-xs font-semibold text-[#5a6c77]">
+            Wylosowano prób: <strong className="text-[#1f2d35] font-mono text-sm tabular-nums">{kSamples}</strong>
           </span>
         </div>
 
-        {/* 2 Primary Sampling Buttons: Ręcznie vs Automatycznie */}
+        {/* 2 Primary Sampling Buttons: Ręczne vs Automatycznie */}
         <div className="space-y-2">
           {/* Option A: Ręczne losowanie 1 próbki */}
           <button
             type="button"
             onClick={onSampleOne}
             disabled={isPlaying}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-amber-500 hover:bg-amber-600 text-slate-950 transition-all shadow-xs active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-[#e28b1f] hover:bg-[#cf7a12] text-white transition-all shadow-2xs active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
             title="Wylosuj ręcznie pojedynczą próbkę (1 próbka o liczebności n)"
           >
-            <Sparkles className="w-4 h-4 text-slate-950" />
+            <Sparkles className="w-4 h-4 text-white" />
             <span>Wylosuj 1 próbkę (ręcznie)</span>
           </button>
 
@@ -92,13 +93,16 @@ export const CltControls: React.FC<CltControlsProps> = ({
           <button
             type="button"
             onClick={onTogglePlay}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white shadow-xs transition-all active:scale-[0.98] cursor-pointer"
-            style={{ backgroundColor: isPlaying ? '#dc2626' : '#344B57' }}
+            className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white shadow-2xs transition-all active:scale-[0.98] cursor-pointer ${
+              isPlaying
+                ? 'bg-[#dc2626] hover:bg-[#b91c1c]'
+                : 'bg-[#344b57] hover:bg-[#253640]'
+            }`}
             title={isPlaying ? 'Zatrzymaj automatyczne losowanie' : 'Uruchom automatyczne losowanie (1 próbka na krok)'}
           >
             {isPlaying ? (
               <>
-                <Pause className="w-4 h-4 animate-pulse" />
+                <Pause className="w-4 h-4" />
                 <span>Zatrzymaj automatyczne losowanie</span>
               </>
             ) : (
@@ -111,9 +115,9 @@ export const CltControls: React.FC<CltControlsProps> = ({
         </div>
 
         {/* Animation Speed and Clear Button */}
-        <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-100">
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-600">
-            <Gauge className="w-3.5 h-3.5 text-slate-500" />
+        <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-[#eef2f4]">
+          <div className="flex items-center gap-1.5 text-[11px] text-[#5a6c77]">
+            <Gauge className="w-3.5 h-3.5 text-[#5a6c77]" />
             <span>Tempo:</span>
             {(['slow', 'normal', 'fast'] as const).map((speed) => (
               <button
@@ -122,8 +126,8 @@ export const CltControls: React.FC<CltControlsProps> = ({
                 onClick={() => onUpdateDisplaySettings({ animationSpeed: speed })}
                 className={`px-2 py-0.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                   displaySettings.animationSpeed === speed
-                    ? 'bg-[#344B57] text-white font-bold'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-[#344b57] text-white font-bold'
+                    : 'bg-[#f4f6f7] text-[#455a66] hover:bg-[#e8edf0]'
                 }`}
               >
                 {speed === 'slow' ? '1x' : speed === 'normal' ? '2x' : '5x'}
@@ -135,25 +139,25 @@ export const CltControls: React.FC<CltControlsProps> = ({
             type="button"
             onClick={onClearSamples}
             disabled={kSamples === 0}
-            className="flex items-center gap-1 py-1 px-2.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition-colors cursor-pointer disabled:opacity-40"
+            className="flex items-center gap-1 py-1 px-2.5 rounded-lg text-xs font-semibold text-[#455a66] hover:text-[#1f2d35] bg-[#f4f6f7] hover:bg-[#e8edf0] border border-[#cfd8dd] transition-colors cursor-pointer disabled:opacity-40"
             title="Usuń dotychczas wylosowane próby i zacznij od nowa"
           >
-            <RotateCcw className="w-3 h-3 text-slate-500" />
+            <RotateCcw className="w-3 h-3 text-[#5a6c77]" />
             <span>Wyczyść</span>
           </button>
         </div>
       </div>
 
-      <hr className="border-slate-100" />
+      <hr className="border-[#eef2f4]" />
 
       {/* 2. CONFIDENCE INTERVAL LEVEL & WIDTH (SZEROKOŚĆ PRZEDZIAŁU UFNOŚCI) */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <label htmlFor="ci-level-slider" className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
+          <label htmlFor="ci-level-slider" className="text-xs font-bold text-[#344b57] flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#e28b1f]" />
             Poziom / szerokość przedziału (CI):
           </label>
-          <span className="text-base font-extrabold text-amber-800 font-mono">
+          <span className="text-base font-extrabold text-[#9a5508] font-mono tabular-nums">
             {confidencePercent}% CI
           </span>
         </div>
@@ -174,8 +178,8 @@ export const CltControls: React.FC<CltControlsProps> = ({
                 onClick={() => onChangeConfidenceLevel(item.val)}
                 className={`py-1.5 px-1 rounded-lg border text-center transition-all cursor-pointer ${
                   isSelected
-                    ? 'bg-[#344B57] border-[#344B57] text-white font-bold shadow-2xs'
-                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                    ? 'bg-[#344b57] border-[#344b57] text-white font-bold shadow-2xs'
+                    : 'bg-[#f7f9fa] border-[#dfe5e8] text-[#344b57] hover:bg-[#eef2f4]'
                 }`}
               >
                 <div className="text-xs">{item.label}</div>
@@ -193,27 +197,32 @@ export const CltControls: React.FC<CltControlsProps> = ({
           step="1"
           value={confidencePercent}
           onChange={(e) => onChangeConfidenceLevel(parseInt(e.target.value, 10) / 100)}
-          className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer focus:outline-hidden"
-          style={{ accentColor: '#344B57' }}
+          className="w-full h-2 bg-[#dfe5e8] rounded-lg appearance-none cursor-pointer focus:outline-hidden accent-[#344b57]"
         />
 
-        <div className="mt-2 text-[11px] text-slate-600 bg-amber-50/70 p-2 rounded-lg border border-amber-200/80 flex justify-between items-center">
-          <span>Krytyczne t (df={df}):</span>
-          <strong className="font-mono text-slate-900">t_crit = {formatNum(tCrit, 3)}</strong>
+        <div className="mt-2 text-[11px] text-[#7c4306] bg-[#fef5e7] p-2 rounded-lg border border-[#f4cc92] flex justify-between items-center">
+          <span>
+            Krytyczne <MathFormula math={`t\\;(df=${df})`} />:
+          </span>
+          <strong className="text-[#1f2d35] tabular-nums">
+            <MathFormula math={`t_{\\text{crit}} = ${formatNum(tCrit, 3)}`} />
+          </strong>
         </div>
       </div>
 
-      <hr className="border-slate-100" />
+      <hr className="border-[#eef2f4]" />
 
       {/* 3. SAMPLE SIZE (N) (LICZBA OBSERWACJI W PRÓBCE) */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <label htmlFor="sample-size-slider" className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-slate-600" />
-            Liczba obserwacji w próbce (n):
+          <label htmlFor="sample-size-slider" className="text-xs font-bold text-[#344b57] flex items-center gap-1.5">
+            <Layers className="w-3.5 h-3.5 text-[#5a6c77]" />
+            <span>
+              Liczba obserwacji w próbce (<MathFormula math="n" />):
+            </span>
           </label>
-          <span className="text-base font-extrabold text-slate-900 font-mono">
-            n = {sampleSizeN}
+          <span className="text-base font-extrabold text-[#1f2d35] tabular-nums">
+            <MathFormula math={`n = ${sampleSizeN}`} />
           </span>
         </div>
 
@@ -224,8 +233,7 @@ export const CltControls: React.FC<CltControlsProps> = ({
           max="100"
           value={sampleSizeN}
           onChange={(e) => onChangeSampleSizeN(parseInt(e.target.value, 10))}
-          className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer focus:outline-hidden"
-          style={{ accentColor: '#344B57' }}
+          className="w-full h-2 bg-[#dfe5e8] rounded-lg appearance-none cursor-pointer focus:outline-hidden accent-[#344b57]"
         />
 
         {/* Quick select buttons */}
@@ -237,12 +245,11 @@ export const CltControls: React.FC<CltControlsProps> = ({
                 key={`preset-n-${nVal}`}
                 type="button"
                 onClick={() => onChangeSampleSizeN(nVal)}
-                className="px-2 py-0.5 text-[11px] rounded-md font-mono font-semibold transition-colors cursor-pointer"
-                style={
+                className={`px-2 py-0.5 text-[11px] rounded-md font-mono font-semibold transition-colors cursor-pointer ${
                   isSelected
-                    ? { backgroundColor: '#344B57', color: '#ffffff' }
-                    : { backgroundColor: '#f1f5f9', color: '#334155' }
-                }
+                    ? 'bg-[#344b57] text-white'
+                    : 'bg-[#f4f6f7] text-[#344b57] hover:bg-[#e8edf0]'
+                }`}
               >
                 {nVal}
               </button>
@@ -250,23 +257,26 @@ export const CltControls: React.FC<CltControlsProps> = ({
           })}
         </div>
 
-        <div className="mt-1.5 text-[11px] text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-200">
-          Błąd standardowy: <strong className="font-mono text-slate-900">SE = σ/√n = {formatNum(theoreticalSE, 2)}</strong>
+        <div className="mt-1.5 text-[11px] text-[#5a6c77] bg-[#f7f9fa] p-2 rounded-lg border border-[#dfe5e8] flex items-center justify-between gap-2">
+          <span>Błąd standardowy:</span>
+          <strong className="text-[#1f2d35] tabular-nums">
+            <MathFormula math={`SE = \\frac{\\sigma}{\\sqrt{n}} = ${formatNum(theoreticalSE, 2)}`} />
+          </strong>
         </div>
       </div>
 
-      <hr className="border-slate-100" />
+      <hr className="border-[#eef2f4]" />
 
       {/* 4. POPULATION DISTRIBUTION: ONLY NORMAL DISTRIBUTION AS REQUESTED */}
       <div>
-        <label className="block text-xs font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
-          <Sliders className="w-3.5 h-3.5 text-slate-600" />
+        <label className="block text-xs font-bold text-[#344b57] mb-1.5 flex items-center gap-1.5">
+          <Sliders className="w-3.5 h-3.5 text-[#5a6c77]" />
           Rozkład cechy w populacji:
         </label>
 
         {/* Selected element: only Rozkład normalny information */}
-        <div className="flex items-center gap-2 p-2.5 mb-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800">
-          <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+        <div className="flex items-center gap-2 p-2.5 mb-3 rounded-xl bg-[#f7f9fa] border border-[#dfe5e8] text-xs font-semibold text-[#344b57]">
+          <CheckCircle className="w-4 h-4 text-[#2a7b6f] shrink-0" />
           <span>Rozkład normalny</span>
         </div>
 
@@ -274,8 +284,10 @@ export const CltControls: React.FC<CltControlsProps> = ({
         <div className="space-y-2.5">
           <div>
             <div className="flex justify-between text-xs mb-1">
-              <span className="font-medium text-slate-600">Prawdziwa średnia (μ):</span>
-              <span className="font-bold font-mono text-slate-800">{formatNum(population.mean, 1)}</span>
+              <span className="font-medium text-[#5a6c77]">
+                Prawdziwa średnia (<MathFormula math="\mu" />):
+              </span>
+              <span className="font-bold font-mono text-[#1f2d35] tabular-nums">{formatNum(population.mean, 1)}</span>
             </div>
             <input
               type="range"
@@ -284,15 +296,16 @@ export const CltControls: React.FC<CltControlsProps> = ({
               step="1"
               value={population.mean}
               onChange={(e) => onChangePopulation({ mean: parseFloat(e.target.value) })}
-              className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer focus:outline-hidden"
-              style={{ accentColor: '#344B57' }}
+              className="w-full h-1.5 bg-[#dfe5e8] rounded-lg appearance-none cursor-pointer focus:outline-hidden accent-[#344b57]"
             />
           </div>
 
           <div>
             <div className="flex justify-between text-xs mb-1">
-              <span className="font-medium text-slate-600">Odchylenie w populacji (σ):</span>
-              <span className="font-bold font-mono text-slate-800">{formatNum(population.sd, 1)}</span>
+              <span className="font-medium text-[#5a6c77]">
+                Odchylenie w populacji (<MathFormula math="\sigma" />):
+              </span>
+              <span className="font-bold font-mono text-[#1f2d35] tabular-nums">{formatNum(population.sd, 1)}</span>
             </div>
             <input
               type="range"
@@ -301,8 +314,7 @@ export const CltControls: React.FC<CltControlsProps> = ({
               step="0.5"
               value={population.sd}
               onChange={(e) => onChangePopulation({ sd: parseFloat(e.target.value) })}
-              className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer focus:outline-hidden"
-              style={{ accentColor: '#344B57' }}
+              className="w-full h-1.5 bg-[#dfe5e8] rounded-lg appearance-none cursor-pointer focus:outline-hidden accent-[#344b57]"
             />
           </div>
         </div>

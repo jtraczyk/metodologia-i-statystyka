@@ -221,24 +221,24 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
   const currentSampleMean = currentSample?.mean ?? null;
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
+    <div className="bg-white rounded-xl border border-[#cfd8dd] shadow-xs overflow-hidden flex flex-col">
       {/* Visual Canvas Area */}
-      <div className="relative w-full bg-slate-50/50 p-2 sm:p-3 overflow-x-auto">
+      <div className="relative w-full bg-[#fafbfc] p-2 sm:p-3 overflow-x-auto">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-auto select-none font-sans"
           style={{ minWidth: '640px', maxHeight: '760px' }}
         >
           <defs>
-            {/* Gradients: Top is #009EE0, Bottom is #F29400 */}
+            {/* Gradients: Top is CRIDM Navy #344b57, Bottom is CRIDM Amber #ef9421 */}
             <linearGradient id="popAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#009EE0" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="#009EE0" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="#344b57" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#344b57" stopOpacity="0.02" />
             </linearGradient>
 
             <linearGradient id="cltAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#F29400" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#F29400" stopOpacity="0.01" />
+              <stop offset="0%" stopColor="#ef9421" stopOpacity="0.24" />
+              <stop offset="100%" stopColor="#ef9421" stopOpacity="0.02" />
             </linearGradient>
 
             <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
@@ -253,14 +253,14 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
           </defs>
 
           {/* ====================================================================
-              TOP ZONE: POPULATION DISTRIBUTION (COLOR #009EE0)
+              TOP ZONE: POPULATION DISTRIBUTION (CRIDM NAVY #344b57)
              ==================================================================== */}
           <g id="top-population-group">
             {/* Title & Badge */}
-            <text x={margin.left} y={topPlot.top - 16} fill="#009EE0" className="text-xs font-bold tracking-tight">
+            <text x={margin.left} y={topPlot.top - 16} fill="#344b57" className="text-xs font-bold tracking-tight">
               1. Rozkład cechy w populacji (Rozkład macierzysty)
             </text>
-            <text x={margin.left + 360} y={topPlot.top - 16} fill="#64748b" className="text-[11px] font-medium">
+            <text x={margin.left + 360} y={topPlot.top - 16} fill="#5a6c77" className="text-[11px] font-medium font-mono">
               μ = {formatNum(population.mean, 1)}, σ = {formatNum(population.sd, 1)}
             </text>
 
@@ -271,7 +271,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
               width={plotWidth}
               height={topPlot.height}
               fill="#ffffff"
-              stroke="#e2e8f0"
+              stroke="#cfd8dd"
               strokeWidth="1"
               rx="8"
             />
@@ -286,7 +286,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   y1={y}
                   x2={margin.left + plotWidth}
                   y2={y}
-                  stroke="#f1f5f9"
+                  stroke="#eef2f4"
                   strokeWidth="1"
                 />
               );
@@ -302,26 +302,26 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   y1={topPlot.top}
                   x2={xPos}
                   y2={topPlot.bottom}
-                  stroke="#f1f5f9"
+                  stroke="#eef2f4"
                   strokeWidth="1"
                 />
               );
             })}
 
-            {/* Population Theoretical Area & Curve (STRICTLY #009EE0) */}
+            {/* Population Theoretical Area & Curve (CRIDM NAVY #344b57) */}
             {popAreaD && <path d={popAreaD} fill="url(#popAreaGrad)" />}
             {popPathD && (
               <path
                 d={popPathD}
                 fill="none"
-                stroke="#009EE0"
+                stroke="#344b57"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
             )}
 
-            {/* Population Mean Vertical Line (μ) in #009EE0 */}
+            {/* Population Mean Vertical Line (μ) in #344b57 */}
             {population.mean >= minX && population.mean <= maxX && (
               <g>
                 <line
@@ -329,7 +329,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   y1={topPlot.top}
                   x2={scaleX(population.mean)}
                   y2={topPlot.bottom}
-                  stroke="#009EE0"
+                  stroke="#344b57"
                   strokeWidth="1.5"
                   strokeDasharray="4 3"
                 />
@@ -337,7 +337,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   x={scaleX(population.mean)}
                   y={topPlot.top + 14}
                   textAnchor="middle"
-                  className="text-[10px] font-bold fill-[#007BB0]"
+                  className="text-[10px] font-bold fill-[#1f2d35]"
                 >
                   μ = {formatNum(population.mean, 1)}
                 </text>
@@ -349,12 +349,12 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
               const xPos = scaleX(xVal);
               return (
                 <g key={`top-label-${xVal}`}>
-                  <line x1={xPos} y1={topPlot.bottom} x2={xPos} y2={topPlot.bottom + 4} stroke="#94a3b8" strokeWidth="1" />
+                  <line x1={xPos} y1={topPlot.bottom} x2={xPos} y2={topPlot.bottom + 4} stroke="#85868c" strokeWidth="1" />
                   <text
                     x={xPos}
                     y={topPlot.bottom + 15}
                     textAnchor="middle"
-                    className="text-[10px] fill-slate-500 font-mono"
+                    className="text-[10px] fill-[#5a6c77] font-mono"
                   >
                     {xVal}
                   </text>
@@ -362,7 +362,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
               );
             })}
 
-            {/* Sampled animated observations on top plot (STRICTLY #009EE0) */}
+            {/* Sampled animated observations on top plot (#344b57) */}
             {(animationPhase === 'sampling' || animationPhase === 'averaging') &&
               animatedPoints.map((pt, idx) => {
                 return (
@@ -372,7 +372,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                       y1={pt.currentY}
                       x2={pt.currentX}
                       y2={topPlot.bottom}
-                      stroke="#009EE0"
+                      stroke="#344b57"
                       strokeWidth="1"
                       strokeDasharray="2 2"
                       opacity="0.35"
@@ -381,7 +381,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                       cx={pt.currentX}
                       cy={pt.currentY}
                       r={sampleSizeN > 40 ? 3 : sampleSizeN > 15 ? 4.5 : 6}
-                      fill="#009EE0"
+                      fill="#344b57"
                       stroke="#ffffff"
                       strokeWidth="1.5"
                       filter="url(#softGlow)"
@@ -391,7 +391,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                         x={pt.currentX}
                         y={pt.currentY - 8}
                         textAnchor="middle"
-                        className="text-[9px] font-bold fill-[#004F70] font-mono"
+                        className="text-[9px] font-bold fill-[#1f2d35] font-mono"
                       >
                         {formatNum(pt.value, 1)}
                       </text>
@@ -408,7 +408,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   y1={topPlot.top}
                   x2={scaleX(currentSampleMean)}
                   y2={topPlot.bottom}
-                  stroke="#F29400"
+                  stroke="#ef9421"
                   strokeWidth="2"
                   strokeDasharray="3 2"
                 />
@@ -416,7 +416,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   cx={scaleX(currentSampleMean)}
                   cy={topPlot.bottom - 16}
                   r="8"
-                  fill="#F29400"
+                  fill="#ef9421"
                   stroke="#ffffff"
                   strokeWidth="2"
                   filter="url(#strongGlow)"
@@ -425,7 +425,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   x={scaleX(currentSampleMean)}
                   y={topPlot.bottom - 28}
                   textAnchor="middle"
-                  className="text-[11px] font-bold fill-[#b45309] font-mono"
+                  className="text-[11px] font-bold fill-[#9a5508] font-mono"
                 >
                   x̄ = {formatNum(currentSampleMean, 2)}
                 </text>
@@ -434,7 +434,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
           </g>
 
           {/* ====================================================================
-              MIDDLE TRANSFER ZONE: ANIMATED DROPPING MEAN(S) - COLOR #F29400
+              MIDDLE TRANSFER ZONE: ANIMATED DROPPING MEAN(S) - CRIDM AMBER #ef9421
              ==================================================================== */}
           <g id="transfer-zone">
             {fallingPoints.map((fp) => (
@@ -445,20 +445,20 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                     y1={topPlot.bottom}
                     x2={fp.x}
                     y2={bottomPlot.bottom}
-                    stroke="#F29400"
+                    stroke="#ef9421"
                     strokeWidth="1.5"
                     strokeDasharray="3 3"
-                    opacity="0.35"
+                    opacity="0.4"
                   />
                 )}
 
-                {/* Animated Falling Ball with Motion Trail in #F29400 */}
+                {/* Animated Falling Ball with Motion Trail in #ef9421 */}
                 {fallingPoints.length <= 15 && (
                   <circle
                     cx={fp.x}
                     cy={fp.y - 12}
                     r={fallingPoints.length > 20 ? 2 : 4}
-                    fill="#F29400"
+                    fill="#ef9421"
                     opacity="0.3"
                   />
                 )}
@@ -466,7 +466,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   cx={fp.x}
                   cy={fp.y}
                   r={fallingPoints.length > 30 ? 3.5 : fallingPoints.length > 10 ? 5 : 7.5}
-                  fill="#F29400"
+                  fill="#ef9421"
                   stroke="#ffffff"
                   strokeWidth={fallingPoints.length > 15 ? 1 : 2}
                   filter={fallingPoints.length <= 6 ? 'url(#strongGlow)' : undefined}
@@ -476,7 +476,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   <text
                     x={fp.x + 13}
                     y={fp.y + 4}
-                    fill="#b45309"
+                    fill="#9a5508"
                     className="text-[10px] font-bold font-mono"
                   >
                     x̄ = {formatNum(fp.value, 2)}
@@ -487,18 +487,18 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
 
             {/* Context message during stages */}
             {animationPhase === 'idle' && sampleMeans.length === 0 && (
-              <g transform={`translate(${width / 2 - 125}, ${(topPlot.bottom + bottomPlot.top) / 2 - 13})`}>
-                <rect width="250" height="26" rx="13" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
-                <text x="125" y="17" textAnchor="middle" className="text-[11px] font-medium fill-slate-600">
-                  Pobierz próbkę z menu po prawej stronie →
+              <g transform={`translate(${width / 2 - 135}, ${(topPlot.bottom + bottomPlot.top) / 2 - 13})`}>
+                <rect width="270" height="26" rx="4" fill="#ffffff" stroke="#cfd8dd" strokeWidth="1" />
+                <text x="135" y="17" textAnchor="middle" className="text-[11px] font-medium fill-[#5a6c77]">
+                  Pobierz próbkę z panelu sterowania ←
                 </text>
               </g>
             )}
 
             {animationPhase === 'falling' && (
-              <g transform={`translate(${width / 2 - 130}, ${(topPlot.bottom + bottomPlot.top) / 2 - 13})`}>
-                <rect width="260" height="26" rx="13" fill="#fffbeb" stroke="#fcd34d" strokeWidth="1" />
-                <text x="130" y="17" textAnchor="middle" className="text-[11px] font-bold fill-[#b45309]">
+              <g transform={`translate(${width / 2 - 135}, ${(topPlot.bottom + bottomPlot.top) / 2 - 13})`}>
+                <rect width="270" height="26" rx="4" fill="#fef5e7" stroke="#f4cc92" strokeWidth="1" />
+                <text x="135" y="17" textAnchor="middle" className="text-[11px] font-bold fill-[#9a5508]">
                   {fallingPoints.length > 1
                     ? `Punkty spadają na dolny rozkład: ${fallingPoints.length} prób ↓`
                     : 'Średnia z próby (x̄) spada na dolny rozkład ↓'}
@@ -507,9 +507,9 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
             )}
 
             {animationPhase === 'averaging' && (
-              <g transform={`translate(${width / 2 - 120}, ${(topPlot.bottom + bottomPlot.top) / 2 - 13})`}>
-                <rect width="240" height="26" rx="13" fill="#f0f9ff" stroke="#bae6fd" strokeWidth="1" />
-                <text x="120" y="17" textAnchor="middle" className="text-[11px] font-bold fill-[#007BB0]">
+              <g transform={`translate(${width / 2 - 125}, ${(topPlot.bottom + bottomPlot.top) / 2 - 13})`}>
+                <rect width="250" height="26" rx="4" fill="#f4f6f7" stroke="#cfd8dd" strokeWidth="1" />
+                <text x="125" y="17" textAnchor="middle" className="text-[11px] font-bold fill-[#344b57]">
                   Uśrednianie: punkty zjeżdżają się do x̄
                 </text>
               </g>
@@ -517,15 +517,15 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
           </g>
 
           {/* ====================================================================
-              BOTTOM ZONE: SAMPLING DISTRIBUTION OF THE MEAN (STRICTLY #F29400)
+              BOTTOM ZONE: SAMPLING DISTRIBUTION OF THE MEAN (CRIDM AMBER #ef9421)
              ==================================================================== */}
           <g id="bottom-sampling-group">
-            {/* Title & Info - Updated exact wording requested by user */}
-            <text x={margin.left} y={bottomPlot.top - 16} fill="#D37E00" className="text-xs font-bold tracking-tight">
+            {/* Title & Info */}
+            <text x={margin.left} y={bottomPlot.top - 16} fill="#9a5508" className="text-xs font-bold tracking-tight">
               2. Rozkład średnich z prób (Każdy punkt to średnia z jednej próby o n = {sampleSizeN})
             </text>
-            <text x={margin.left + 470} y={bottomPlot.top - 16} fill="#64748b" className="text-[11px] font-medium">
-              Liczba wylosowanych prób (K) = <tspan className="font-bold text-slate-800">{sampleMeans.length}</tspan> | Teoretyczny SE = <tspan fill="#D37E00" className="font-bold">{formatNum(theoreticalSE, 2)}</tspan>
+            <text x={margin.left + 470} y={bottomPlot.top - 16} fill="#5a6c77" className="text-[11px] font-medium">
+              Liczba wylosowanych prób (K) = <tspan className="font-bold fill-[#1f2d35] font-mono">{sampleMeans.length}</tspan> | Teoretyczny SE = <tspan fill="#9a5508" className="font-bold font-mono">{formatNum(theoreticalSE, 2)}</tspan>
             </text>
 
             {/* Background Box */}
@@ -535,12 +535,12 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
               width={plotWidth}
               height={bottomPlot.height}
               fill="#ffffff"
-              stroke="#e2e8f0"
+              stroke="#cfd8dd"
               strokeWidth="1"
               rx="8"
             />
 
-            {/* Standard Error Bands in #F29400 (± 1 SE, ± 2 SE) */}
+            {/* Standard Error Bands in #ef9421 (± 1 SE, ± 2 SE) */}
             {displaySettings.showStandardErrorBands && theoreticalSE > 0 && (
               <g>
                 <rect
@@ -551,8 +551,8 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                     scaleX(population.mean + 2 * theoreticalSE) - scaleX(population.mean - 2 * theoreticalSE)
                   )}
                   height={bottomPlot.height}
-                  fill="#F29400"
-                  fillOpacity="0.04"
+                  fill="#ef9421"
+                  fillOpacity="0.06"
                 />
                 <rect
                   x={Math.max(margin.left, scaleX(population.mean - theoreticalSE))}
@@ -562,8 +562,8 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                     scaleX(population.mean + theoreticalSE) - scaleX(population.mean - theoreticalSE)
                   )}
                   height={bottomPlot.height}
-                  fill="#F29400"
-                  fillOpacity="0.08"
+                  fill="#ef9421"
+                  fillOpacity="0.11"
                 />
               </g>
             )}
@@ -578,7 +578,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   y1={y}
                   x2={margin.left + plotWidth}
                   y2={y}
-                  stroke="#f1f5f9"
+                  stroke="#eef2f4"
                   strokeWidth="1"
                 />
               );
@@ -594,13 +594,13 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   y1={bottomPlot.top}
                   x2={xPos}
                   y2={bottomPlot.bottom}
-                  stroke="#f1f5f9"
+                  stroke="#eef2f4"
                   strokeWidth="1"
                 />
               );
             })}
 
-            {/* PERMANENT STACKED POINTS IN #F29400 */}
+            {/* PERMANENT STACKED POINTS IN #ef9421 */}
             <g id="persistent-dots-layer">
               {persistentDots.map((dot) => {
                 return (
@@ -609,8 +609,8 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                     cx={dot.cx}
                     cy={dot.cy}
                     r={dot.r}
-                    fill={dot.isLatest ? '#FBBF24' : '#F29400'}
-                    stroke={dot.isLatest ? '#ffffff' : '#b45309'}
+                    fill={dot.isLatest ? '#ef9421' : '#e28b1f'}
+                    stroke={dot.isLatest ? '#1f2d35' : '#9a5508'}
                     strokeWidth={dot.isLatest ? 1.5 : 0.6}
                     opacity={dot.isLatest ? 1 : 0.88}
                   />
@@ -618,7 +618,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
               })}
             </g>
 
-            {/* Theoretical CLT Normal Curve - STRICTLY #F29400 */}
+            {/* Theoretical CLT Normal Curve - CRIDM AMBER #ef9421 */}
             {displaySettings.showTheoreticalCurve && cltAreaD && (
               <path d={cltAreaD} fill="url(#cltAreaGrad)" />
             )}
@@ -626,7 +626,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
               <path
                 d={cltPathD}
                 fill="none"
-                stroke="#F29400"
+                stroke="#e28b1f"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -641,7 +641,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   y1={bottomPlot.top}
                   x2={scaleX(population.mean)}
                   y2={bottomPlot.bottom}
-                  stroke="#64748b"
+                  stroke="#344b57"
                   strokeWidth="1.5"
                   strokeDasharray="4 3"
                 />
@@ -649,14 +649,14 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   x={scaleX(population.mean)}
                   y={bottomPlot.top + 14}
                   textAnchor="middle"
-                  className="text-[10px] font-semibold fill-slate-600"
+                  className="text-[10px] font-semibold fill-[#344b57]"
                 >
                   μ = {formatNum(population.mean, 1)}
                 </text>
               </g>
             )}
 
-            {/* Empirical Mean of Means Line (x̄̄) in #F29400 */}
+            {/* Empirical Mean of Means Line (x̄̄) in #2a7b6f (ANOVA2x2 Deep Teal) */}
             {sampleMeans.length > 0 && cltStats.meanOfMeans >= minX && cltStats.meanOfMeans <= maxX && (
               <g>
                 <line
@@ -664,14 +664,14 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   y1={bottomPlot.top}
                   x2={scaleX(cltStats.meanOfMeans)}
                   y2={bottomPlot.bottom}
-                  stroke="#D37E00"
+                  stroke="#2a7b6f"
                   strokeWidth="2"
                 />
                 <text
                   x={scaleX(cltStats.meanOfMeans)}
                   y={bottomPlot.bottom - 10}
                   textAnchor="middle"
-                  className="text-[10px] font-bold fill-[#b45309] bg-white"
+                  className="text-[10px] font-bold fill-[#1f5e54]"
                 >
                   x̄̄ = {formatNum(cltStats.meanOfMeans, 2)}
                 </text>
@@ -686,7 +686,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   cy={bottomPlot.bottom - 8}
                   r="14"
                   fill="none"
-                  stroke="#F29400"
+                  stroke="#ef9421"
                   strokeWidth="2"
                   opacity="0.8"
                 />
@@ -698,12 +698,12 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
               const xPos = scaleX(xVal);
               return (
                 <g key={`bottom-label-${xVal}`}>
-                  <line x1={xPos} y1={bottomPlot.bottom} x2={xPos} y2={bottomPlot.bottom + 4} stroke="#94a3b8" strokeWidth="1" />
+                  <line x1={xPos} y1={bottomPlot.bottom} x2={xPos} y2={bottomPlot.bottom + 4} stroke="#85868c" strokeWidth="1" />
                   <text
                     x={xPos}
                     y={bottomPlot.bottom + 16}
                     textAnchor="middle"
-                    className="text-[10px] fill-slate-600 font-mono"
+                    className="text-[10px] fill-[#5a6c77] font-mono"
                   >
                     {xVal}
                   </text>
@@ -716,7 +716,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
               x={margin.left + plotWidth / 2}
               y={bottomPlot.bottom + 33}
               textAnchor="middle"
-              fill="#9a3412"
+              fill="#344b57"
               className="text-xs font-semibold"
             >
               Wartość cechy / Średnia z próby (x̄)
@@ -725,35 +725,35 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
         </svg>
       </div>
 
-      {/* Legend & Clean Scientific Labels (NO technical hex codes in text) */}
-      <div className="border-t border-slate-200 bg-white px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex flex-wrap items-center gap-4 text-slate-600">
+      {/* Legend & Clean Scientific Labels */}
+      <div className="border-t border-[#e2e7ea] bg-white px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-4 text-[#455a66]">
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-[#009EE0] border border-[#007BB0]"></span>
+            <span className="w-3 h-3 rounded-[2px] bg-[#344b57] border border-[#253640]"></span>
             <span>Górny wykres: Obserwacje w wylosowanej próbie (xᵢ)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-[#F29400] border border-[#b45309]"></span>
+            <span className="w-3 h-3 rounded-[2px] bg-[#ef9421] border border-[#9a5508]"></span>
             <span>Dolny wykres: Każdy punkt to średnia z jednej próby (x̄)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-4 h-0.5 bg-[#F29400]"></span>
+            <span className="w-4 h-0.5 bg-[#e28b1f]"></span>
             <span>Teoretyczna krzywa CTG</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-4 h-0.5 bg-[#D37E00]"></span>
+            <span className="w-4 h-0.5 bg-[#2a7b6f]"></span>
             <span>Średnia ze wszystkich prób (x̄̄)</span>
           </div>
         </div>
 
         {currentSample && (
-          <div className="flex items-center gap-2 text-slate-700 font-medium">
-            <span className="text-slate-500">Ostatnia próba:</span>
-            <span className="font-mono bg-amber-50 text-amber-900 px-2 py-0.5 rounded border border-amber-200 font-bold">
+          <div className="flex items-center gap-2 text-[#344b57] font-medium">
+            <span className="text-[#5a6c77]">Ostatnia próba:</span>
+            <span className="font-mono tabular-nums bg-[#fef5e7] text-[#9a5508] px-2 py-0.5 rounded border border-[#f4cc92] font-bold">
               x̄ = {formatNum(currentSample.mean, 2)}
             </span>
-            <span className="text-slate-400">·</span>
-            <span className="font-mono text-slate-600">
+            <span className="text-[#85868c]">·</span>
+            <span className="font-mono tabular-nums text-[#5a6c77]">
               s = {formatNum(currentSample.sd, 2)}
             </span>
           </div>

@@ -3,40 +3,40 @@ import { generateDatasetPoints } from '../utils/statistics';
 
 export const COLOR_PALETTES = [
   {
-    primary: '#009EE0', // Błękit cyjanowy / Cerulean Blue
-    light: 'rgba(0, 158, 224, 0.18)',
-    border: '#007BB0',
-    accent: '#004F70',
-    text: 'text-sky-800',
-    badgeBg: 'bg-sky-50/70',
-    badgeBorder: 'border-sky-300/60',
+    primary: '#344b57', // CRIDM Deep Slate-Navy
+    light: 'rgba(52, 75, 87, 0.16)',
+    border: '#253640',
+    accent: '#1f2d35',
+    text: 'text-[#344b57]',
+    badgeBg: 'bg-[#f4f6f7]',
+    badgeBorder: 'border-[#cfd8dd]',
   },
   {
-    primary: '#F29400', // Ciepły bursztyn / Amber Orange
-    light: 'rgba(242, 148, 0, 0.18)',
-    border: '#D37E00',
-    accent: '#8C5400',
-    text: 'text-amber-800',
-    badgeBg: 'bg-amber-50/70',
-    badgeBorder: 'border-amber-300/60',
+    primary: '#ef9421', // CRIDM Amber-Orange
+    light: 'rgba(239, 148, 33, 0.18)',
+    border: '#e28b1f',
+    accent: '#9a5508',
+    text: 'text-[#9a5508]',
+    badgeBg: 'bg-[#fef5e7]',
+    badgeBorder: 'border-[#f4cc92]',
   },
   {
-    primary: '#1FA22E', // Żywa zieleń / Grass Green
-    light: 'rgba(31, 162, 46, 0.18)',
-    border: '#178024',
-    accent: '#0D5216',
-    text: 'text-emerald-800',
-    badgeBg: 'bg-emerald-50/70',
-    badgeBorder: 'border-emerald-300/60',
+    primary: '#2a7b6f', // ANOVA2x2 Deep Teal
+    light: 'rgba(42, 123, 111, 0.18)',
+    border: '#1f5e54',
+    accent: '#15453d',
+    text: 'text-[#1f5e54]',
+    badgeBg: 'bg-[#ecf7f4]',
+    badgeBorder: 'border-[#84c5ba]',
   },
   {
-    primary: '#8A3FFC', // Fiolet akcentowy / Purple Violet
-    light: 'rgba(138, 63, 252, 0.18)',
-    border: '#6929C4',
-    accent: '#491D8B',
-    text: 'text-purple-800',
-    badgeBg: 'bg-purple-50/70',
-    badgeBorder: 'border-purple-300/60',
+    primary: '#2563eb', // ANOVA2x2 Cobalt Blue
+    light: 'rgba(37, 99, 235, 0.16)',
+    border: '#1d4ed8',
+    accent: '#1e3a8a',
+    text: 'text-[#1e40af]',
+    badgeBg: 'bg-[#eff6ff]',
+    badgeBorder: 'border-[#93c5fd]',
   },
 ];
 

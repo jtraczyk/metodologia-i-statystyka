@@ -288,7 +288,7 @@ export default function App() {
   );
 
   return (
-    <div className="flex flex-col text-slate-800 font-sans antialiased">
+    <div className="flex flex-col text-[#344b57] font-sans antialiased">
       {/* Module Context Toolbar */}
       <ModuleContextBar
         title="Rozkłady zmiennych"

@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { Sparkles, BookOpen, RotateCcw, Sliders, BarChart2 } from 'lucide-react';
+import { BookOpen, RotateCcw, Sliders, BarChart2 } from 'lucide-react';
 
 export interface PresetItem {
   id: string;
@@ -25,8 +25,6 @@ interface ModuleContextBarProps {
   chartLabel?: string;
 }
 
-const APP_NAVY = '#344B57';
-
 export const ModuleContextBar: React.FC<ModuleContextBarProps> = ({
   title,
   badge,
@@ -41,18 +39,16 @@ export const ModuleContextBar: React.FC<ModuleContextBarProps> = ({
   chartLabel = 'Wykres',
 }) => {
   return (
-    <div className="bg-white border-b border-slate-200/90 shadow-2xs">
+    <div className="bg-white border-b border-[#dfe5e8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Module Title & Badge */}
-          <div className="flex items-center gap-2 min-w-0">
-            <span
-              className="text-xs font-semibold px-2.5 py-0.5 rounded-md text-white shadow-2xs shrink-0"
-              style={{ backgroundColor: APP_NAVY }}
-            >
+          {/* Module Title & Context Label */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="text-[11px] font-bold text-[#9a5508] shrink-0 whitespace-nowrap">
               {badge}
             </span>
-            <h2 className="font-bold text-slate-900 text-sm sm:text-base tracking-tight truncate">
+            <span className="text-[#cfd8dd]" aria-hidden="true">·</span>
+            <h2 className="font-bold text-[#344b57] text-sm sm:text-base tracking-tight truncate">
               {title}
             </h2>
           </div>
@@ -61,39 +57,36 @@ export const ModuleContextBar: React.FC<ModuleContextBarProps> = ({
           <div className="flex items-center gap-2 sm:gap-2.5 ml-auto">
             {/* Presets / Scenarios Dropdown */}
             {presets && presets.length > 0 && onSelectPreset && (
-              <div className="flex items-center gap-1.5 text-xs text-slate-600">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500 hidden sm:inline" />
-                <select
-                  onChange={(e) => {
-                    if (e.target.value) {
-                      onSelectPreset(e.target.value);
-                      e.target.value = '';
-                    }
-                  }}
-                  defaultValue=""
-                  aria-label="Wybierz scenariusz dydaktyczny"
-                  className="px-2.5 py-1.5 min-h-[38px] text-xs font-semibold rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-300 text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-[#344B57] shadow-2xs cursor-pointer max-w-[160px] sm:max-w-[220px] truncate"
-                >
-                  <option value="" disabled>
-                    Scenariusze dydaktyczne...
+              <select
+                onChange={(e) => {
+                  if (e.target.value) {
+                    onSelectPreset(e.target.value);
+                    e.target.value = '';
+                  }
+                }}
+                defaultValue=""
+                aria-label="Wybierz scenariusz dydaktyczny"
+                className="px-3 py-1.5 min-h-[38px] text-xs font-semibold rounded-lg bg-[#f4f6f7] hover:bg-[#e8edf0] border border-[#cfd8dd] text-[#344b57] focus:outline-none focus:ring-2 focus:ring-[#ef9421] cursor-pointer max-w-[175px] sm:max-w-[240px] truncate transition-colors"
+              >
+                <option value="" disabled>
+                  Scenariusze dydaktyczne...
+                </option>
+                {presets.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
                   </option>
-                  {presets.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                ))}
+              </select>
             )}
 
             {/* Guide Button */}
             <button
               type="button"
               onClick={onOpenGuide}
-              className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-semibold text-xs transition-colors shadow-2xs cursor-pointer active:scale-95"
+              className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-lg bg-[#fef5e7] hover:bg-[#fde9cb] text-[#9a5508] border border-[#f4cc92] font-semibold text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef9421]"
               title="Otwórz przewodnik dydaktyczny"
             >
-              <BookOpen className="w-3.5 h-3.5 text-slate-700" />
+              <BookOpen className="w-3.5 h-3.5 text-[#e28b1f]" />
               <span className="hidden sm:inline">{guideLabel}</span>
               <span className="sm:hidden">Teoria</span>
             </button>
@@ -102,40 +95,40 @@ export const ModuleContextBar: React.FC<ModuleContextBarProps> = ({
             <button
               type="button"
               onClick={onReset}
-              className="flex items-center gap-1 px-2.5 py-1.5 min-h-[38px] rounded-lg text-slate-600 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer active:scale-95 text-xs font-medium"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] rounded-lg text-[#344b57] hover:text-[#253640] bg-[#f4f6f7] hover:bg-[#e8edf0] border border-[#cfd8dd] transition-colors cursor-pointer text-xs font-semibold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef9421]"
               title="Przywróć domyślne parametry"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
+              <RotateCcw className="w-3.5 h-3.5 text-[#5a6c77]" />
               <span className="hidden sm:inline">Reset</span>
             </button>
           </div>
         </div>
 
         {/* Mobile View Toggle Strip (Only on mobile / tablet < lg) */}
-        <div className="lg:hidden mt-2.5 pt-2 border-t border-slate-100">
-          <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-lg">
+        <div className="lg:hidden mt-2.5 pt-2 border-t border-[#e2e7ea]">
+          <div className="grid grid-cols-2 gap-1 p-1 bg-[#f4f6f7] border border-[#dfe5e8] rounded-lg">
             <button
               type="button"
               onClick={() => onToggleMobileView('chart')}
-              className={`flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-md transition-all cursor-pointer min-h-[42px] ${
+              className={`flex items-center justify-center gap-1.5 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer min-h-[42px] ${
                 mobileViewMode === 'chart'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#344b57] text-white shadow-2xs'
+                  : 'text-[#5a6c77] hover:text-[#344b57]'
               }`}
             >
-              <BarChart2 className="w-4 h-4" style={{ color: mobileViewMode === 'chart' ? APP_NAVY : undefined }} />
+              <BarChart2 className={`w-4 h-4 ${mobileViewMode === 'chart' ? 'text-[#ef9421]' : ''}`} />
               <span>{chartLabel}</span>
             </button>
             <button
               type="button"
               onClick={() => onToggleMobileView('controls')}
-              className={`flex items-center justify-center gap-1.5 py-2 text-xs font-bold rounded-md transition-all cursor-pointer min-h-[42px] ${
+              className={`flex items-center justify-center gap-1.5 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer min-h-[42px] ${
                 mobileViewMode === 'controls'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#344b57] text-white shadow-2xs'
+                  : 'text-[#5a6c77] hover:text-[#344b57]'
               }`}
             >
-              <Sliders className="w-4 h-4" style={{ color: mobileViewMode === 'controls' ? APP_NAVY : undefined }} />
+              <Sliders className={`w-4 h-4 ${mobileViewMode === 'controls' ? 'text-[#ef9421]' : ''}`} />
               <span>{controlsLabel}</span>
             </button>
           </div>

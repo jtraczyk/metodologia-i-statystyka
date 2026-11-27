@@ -4,6 +4,7 @@ import {
   DisplaySettings,
 } from '../types';
 import { formatNum } from '../utils/statistics';
+import { MathFormula } from '../../../components/MathFormula';
 import { Table, ChevronDown, ChevronUp, Sparkles, Eye, EyeOff } from 'lucide-react';
 
 interface SummaryTableProps {
@@ -49,7 +50,7 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
     {
       category: 'Miary tendencji centralnej (położenia)',
       label: 'Średnia arytmetyczna',
-      symbol: 'μ  /  M',
+      symbol: '\\mu \\;/\\; M',
       aTeor: distACalc.theoretical.mean,
       aEmp: distACalc.empirical.sampleMean,
       bTeor: distBCalc.theoretical.mean,
@@ -61,19 +62,19 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
     {
       category: 'Miary tendencji centralnej (położenia)',
       label: 'Mediana (wartość środkowa)',
-      symbol: 'Mdn',
+      symbol: '\\text{Mdn}',
       aTeor: distACalc.theoretical.median,
       aEmp: distACalc.empirical.sampleMedian,
       bTeor: distBCalc.theoretical.median,
       bEmp: distBCalc.empirical.sampleMedian,
       cTeor: distCCalc.theoretical.median,
       cEmp: distCCalc.empirical.sampleMedian,
-      note: 'Dzieli rozkład dokładnie na 50% niższych i 50% wyższych (symbol: Mdn)',
+      note: 'Dzieli rozkład dokładnie na 50% niższych i 50% wyższych',
     },
     {
       category: 'Miary tendencji centralnej (położenia)',
       label: 'Dominanta / Moda (wartość najczęstsza)',
-      symbol: 'Mo  /  Mode',
+      symbol: '\\text{Mo}',
       aTeor: distACalc.theoretical.mode,
       aEmp: distACalc.empirical.sampleMode,
       bTeor: distBCalc.theoretical.mode,
@@ -85,31 +86,31 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
     {
       category: 'Miary rozproszenia (zmienności)',
       label: 'Odchylenie standardowe',
-      symbol: 'σ  /  SD',
+      symbol: '\\sigma \\;/\\; \\text{SD}',
       aTeor: distACalc.theoretical.sd,
       aEmp: distACalc.empirical.sampleSD,
       bTeor: distBCalc.theoretical.sd,
       bEmp: distBCalc.empirical.sampleSD,
       cTeor: distCCalc.theoretical.sd,
       cEmp: distCCalc.empirical.sampleSD,
-      note: 'Przeciętne odchylenie od średniej (parametr populacyjny σ, statystyka z próby SD)',
+      note: 'Przeciętne odchylenie od średniej (parametr populacji σ, próba SD)',
     },
     {
       category: 'Miary rozproszenia (zmienności)',
       label: 'Wariancja',
-      symbol: 'σ²  /  s²',
+      symbol: '\\sigma^2 \\;/\\; s^2',
       aTeor: distACalc.theoretical.variance,
       aEmp: distACalc.empirical.sampleVariance,
       bTeor: distBCalc.theoretical.variance,
       bEmp: distBCalc.empirical.sampleVariance,
       cTeor: distCCalc.theoretical.variance,
       cEmp: distCCalc.empirical.sampleVariance,
-      note: 'Kwadrat odchylenia standardowego (w próbie: s² = SD²)',
+      note: 'Kwadrat odchylenia standardowego (w próbie s² = SD²)',
     },
     {
       category: 'Miary rozproszenia (zmienności)',
       label: 'Współczynnik zmienności',
-      symbol: 'CV',
+      symbol: 'CV = \\frac{\\text{SD}}{|M|}\\cdot 100\\%',
       isPercent: true,
       aTeor: getCV(distACalc.theoretical.sd, distACalc.theoretical.mean),
       aEmp: getCV(distACalc.empirical.sampleSD, distACalc.empirical.sampleMean),
@@ -117,12 +118,12 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
       bEmp: getCV(distBCalc.empirical.sampleSD, distBCalc.empirical.sampleMean),
       cTeor: getCV(distCCalc.theoretical.sd, distCCalc.theoretical.mean),
       cEmp: getCV(distCCalc.empirical.sampleSD, distCCalc.empirical.sampleMean),
-      note: 'Względna miara zmienności CV = (SD / |M|) · 100% (<20% mała, 20–40% umiarkowana, >40% duża)',
+      note: 'Względna miara zmienności (<20% mała, 20–40% umiarkowana, >40% duża)',
     },
     {
       category: 'Miary kształtu rozkładu',
       label: 'Skośność (asymetria)',
-      symbol: 'γ₁  /  Skew (g₁)',
+      symbol: '\\gamma_1 \\;/\\; g_1',
       aTeor: distACalc.theoretical.skewness,
       aEmp: distACalc.empirical.sampleSkewness,
       bTeor: distBCalc.theoretical.skewness,
@@ -134,7 +135,7 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
     {
       category: 'Miary kształtu rozkładu',
       label: 'Kurtoza',
-      symbol: 'γ₂  /  Kurt (g₂)',
+      symbol: '\\gamma_2 \\;/\\; g_2',
       aTeor: distACalc.theoretical.excessKurtosis,
       aEmp: distACalc.empirical.sampleExcessKurtosis,
       bTeor: distBCalc.theoretical.excessKurtosis,
@@ -152,7 +153,7 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
 
   const renderDiff = (teor: number | null, emp: number | null, isPercent?: boolean) => {
     if (teor === null || emp === null || isNaN(teor) || isNaN(emp)) {
-      return <span className="text-slate-400">—</span>;
+      return <span className="text-[#6d7b83]">—</span>;
     }
     const diff = emp - teor;
     const threshold = isPercent ? 1.0 : 0.2;
@@ -162,7 +163,7 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
     const text = diff > 0 ? `+${formatted}${suffix}` : `${formatted}${suffix}`;
 
     return (
-      <span className={isClose ? 'text-emerald-600 font-semibold' : 'text-slate-600'}>
+      <span className={isClose ? 'text-[#1f5e54] font-semibold' : 'text-[#5a6c77]'}>
         {text}
       </span>
     );
@@ -172,14 +173,14 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
     <div
       className={
         embedded
-          ? 'bg-white border-t border-slate-200/80 overflow-hidden flex flex-col transition-all rounded-b-xl'
-          : 'bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col transition-all'
+          ? 'bg-white border-t border-[#e2e7ea] overflow-hidden flex flex-col transition-all rounded-b-xl'
+          : 'bg-white rounded-xl border border-[#cfd8dd] shadow-xs overflow-hidden flex flex-col transition-all'
       }
     >
       {/* Header bar / Toggle */}
       <div
         onClick={() => setIsExpanded((prev) => !prev)}
-        className="p-3.5 sm:p-4 bg-slate-50/90 hover:bg-slate-100/90 transition-colors flex items-center justify-between cursor-pointer select-none"
+        className="p-3.5 sm:p-4 bg-[#f4f6f7] hover:bg-[#e8edf0] transition-colors flex items-center justify-between cursor-pointer select-none"
         role="button"
         aria-expanded={isExpanded}
         tabIndex={0}
@@ -191,19 +192,19 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
         }}
       >
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 border border-sky-200">
+          <div className="w-8 h-8 rounded-lg bg-[#344b57] text-[#ef9421] flex items-center justify-center shrink-0">
             <Table className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-bold text-slate-900 text-sm">
+              <h3 className="font-bold text-[#1f2d35] text-sm">
                 Tabela wartości teoretycznych o obserwowalnych
               </h3>
-              <span className="text-[11px] font-medium text-slate-500 hidden sm:inline">
+              <span className="text-[11px] font-medium text-[#5a6c77] hidden sm:inline">
                 ({isExpanded ? 'kliknij, aby zwinąć' : 'kliknij, aby rozwinąć'})
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#5a6c77] mt-0.5">
               {isExpanded
                 ? 'Szczegółowe porównanie wartości parametrów teoretycznych oraz statystyk z próby empirycznej'
                 : 'Rozwiń tabelę, aby porównać parametry teoretyczne i dane obserwowalne z próby empirycznej'}
@@ -212,18 +213,18 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
         </div>
 
         <div className="flex items-center gap-2 shrink-0 ml-3">
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-md border transition-colors flex items-center gap-1.5 bg-white border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs">
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-md border transition-colors flex items-center gap-1.5 bg-white border-[#cfd8dd] text-[#344b57] shadow-2xs">
             {isExpanded ? (
               <>
-                <EyeOff className="w-3.5 h-3.5 text-slate-500" />
+                <EyeOff className="w-3.5 h-3.5 text-[#5a6c77]" />
                 <span className="hidden sm:inline">Zwiń tabelę</span>
-                <ChevronUp className="w-4 h-4 text-slate-500" />
+                <ChevronUp className="w-4 h-4 text-[#5a6c77]" />
               </>
             ) : (
               <>
-                <Eye className="w-3.5 h-3.5 text-sky-600" />
-                <span className="text-sky-700 font-bold hidden sm:inline">Rozwiń tabelę</span>
-                <ChevronDown className="w-4 h-4 text-sky-600" />
+                <Eye className="w-3.5 h-3.5 text-[#344b57]" />
+                <span className="text-[#344b57] font-bold hidden sm:inline">Rozwiń tabelę</span>
+                <ChevronDown className="w-4 h-4 text-[#344b57]" />
               </>
             )}
           </span>
@@ -232,35 +233,35 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
 
       {/* Collapsible Table Content */}
       {isExpanded && (
-        <div className="border-t border-slate-200/80 animate-in fade-in duration-200">
+        <div className="border-t border-[#e2e7ea] animate-in fade-in duration-200">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-100/70 text-slate-700 font-semibold border-b border-slate-200/80">
+                <tr className="bg-[#f4f6f7] text-[#344b57] font-semibold border-b border-[#cfd8dd]">
                   <th className="py-2.5 px-4 font-bold">Parametr statystyczny</th>
                   <th className="py-2.5 px-3">Symbol</th>
                   
                   {/* Distribution A Columns */}
-                  <th className="py-2.5 px-3 text-sky-900 bg-sky-50/60 font-bold border-l border-slate-200/80">
+                  <th className="py-2.5 px-3 text-[#1f2d35] bg-[#e8edf0] font-bold border-l border-[#cfd8dd]">
                     {distACalc.config.name} (Teoria)
                   </th>
-                  <th className="py-2.5 px-3 text-sky-900 bg-sky-50/30 font-bold">
+                  <th className="py-2.5 px-3 text-[#1f2d35] bg-[#f4f6f7] font-bold">
                     {distACalc.config.name} (Próba <em>N</em> = {distACalc.config.sampleN})
                   </th>
-                  <th className="py-2.5 px-3 text-sky-700 bg-sky-50/30">
+                  <th className="py-2.5 px-3 text-[#344b57] bg-[#f4f6f7]">
                     Różnica (błąd próby)
                   </th>
 
                   {/* Distribution B Columns if Dual or Triple */}
                   {(isDual || isTriple) && (
                     <>
-                      <th className="py-2.5 px-3 text-amber-900 bg-amber-50/60 font-bold border-l border-slate-200/80">
+                      <th className="py-2.5 px-3 text-[#7c4306] bg-[#fef5e7] font-bold border-l border-[#cfd8dd]">
                         {distBCalc.config.name} (Teoria)
                       </th>
-                      <th className="py-2.5 px-3 text-amber-900 bg-amber-50/30 font-bold">
+                      <th className="py-2.5 px-3 text-[#7c4306] bg-[#fef5e7]/50 font-bold">
                         {distBCalc.config.name} (Próba <em>N</em> = {distBCalc.config.sampleN})
                       </th>
-                      <th className="py-2.5 px-3 text-amber-700 bg-amber-50/30">
+                      <th className="py-2.5 px-3 text-[#9a5508] bg-[#fef5e7]/50">
                         Różnica (błąd)
                       </th>
                     </>
@@ -269,55 +270,55 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
                   {/* Distribution C Columns if Triple */}
                   {isTriple && (
                     <>
-                      <th className="py-2.5 px-3 text-purple-900 bg-purple-50/60 font-bold border-l border-slate-200/80">
+                      <th className="py-2.5 px-3 text-[#15453d] bg-[#ecf7f4] font-bold border-l border-[#cfd8dd]">
                         {distCCalc.config.name} (Teoria)
                       </th>
-                      <th className="py-2.5 px-3 text-purple-900 bg-purple-50/30 font-bold">
+                      <th className="py-2.5 px-3 text-[#15453d] bg-[#ecf7f4]/50 font-bold">
                         {distCCalc.config.name} (Próba <em>N</em> = {distCCalc.config.sampleN})
                       </th>
-                      <th className="py-2.5 px-3 text-purple-700 bg-purple-50/30">
+                      <th className="py-2.5 px-3 text-[#1f5e54] bg-[#ecf7f4]/50">
                         Różnica (błąd)
                       </th>
                     </>
                   )}
 
-                  <th className="py-2.5 px-4 text-slate-500 border-l border-slate-200/80 hidden lg:table-cell">
+                  <th className="py-2.5 px-4 text-[#5a6c77] border-l border-[#cfd8dd] hidden lg:table-cell">
                     Interpretacja dydaktyczna
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#e2e7ea]">
                 {rows.map((row, idx) => {
                   return (
-                    <tr key={`row-${idx}`} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-2.5 px-4 font-medium text-slate-900">
+                    <tr key={`row-${idx}`} className="hover:bg-[#fafbfc] transition-colors">
+                      <td className="py-2.5 px-4 font-medium text-[#1f2d35]">
                         {row.label}
                       </td>
-                      <td className="py-2.5 px-3 font-mono font-semibold text-slate-600">
-                        {row.symbol}
+                      <td className="py-2.5 px-3 font-semibold text-[#5a6c77] whitespace-nowrap">
+                        <MathFormula math={row.symbol} />
                       </td>
 
                       {/* Dist A values */}
-                      <td className="py-2.5 px-3 font-mono font-bold text-sky-800 bg-sky-50/30 border-l border-slate-200/80">
+                      <td className="py-2.5 px-3 font-mono tabular-nums font-bold text-[#344b57] bg-[#f4f6f7]/70 border-l border-[#cfd8dd]">
                         {formatCell(row.aTeor, row.isPercent)}
                       </td>
-                      <td className="py-2.5 px-3 font-mono text-slate-800 bg-sky-50/10">
+                      <td className="py-2.5 px-3 font-mono tabular-nums text-[#1f2d35] bg-[#f4f6f7]/30">
                         {formatCell(row.aEmp, row.isPercent)}
                       </td>
-                      <td className="py-2.5 px-3 font-mono text-xs bg-sky-50/10">
+                      <td className="py-2.5 px-3 font-mono tabular-nums text-xs bg-[#f4f6f7]/30">
                         {renderDiff(row.aTeor, row.aEmp, row.isPercent)}
                       </td>
 
                       {/* Dist B values if Dual or Triple */}
                       {(isDual || isTriple) && (
                         <>
-                          <td className="py-2.5 px-3 font-mono font-bold text-amber-800 bg-amber-50/30 border-l border-slate-200/80">
+                          <td className="py-2.5 px-3 font-mono tabular-nums font-bold text-[#9a5508] bg-[#fef5e7]/60 border-l border-[#cfd8dd]">
                             {formatCell(row.bTeor, row.isPercent)}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-slate-800 bg-amber-50/10">
+                          <td className="py-2.5 px-3 font-mono tabular-nums text-[#1f2d35] bg-[#fef5e7]/30">
                             {formatCell(row.bEmp, row.isPercent)}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-xs bg-amber-50/10">
+                          <td className="py-2.5 px-3 font-mono tabular-nums text-xs bg-[#fef5e7]/30">
                             {renderDiff(row.bTeor, row.bEmp, row.isPercent)}
                           </td>
                         </>
@@ -326,19 +327,19 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
                       {/* Dist C values if Triple */}
                       {isTriple && (
                         <>
-                          <td className="py-2.5 px-3 font-mono font-bold text-purple-800 bg-purple-50/30 border-l border-slate-200/80">
+                          <td className="py-2.5 px-3 font-mono tabular-nums font-bold text-[#1f5e54] bg-[#ecf7f4]/60 border-l border-[#cfd8dd]">
                             {formatCell(row.cTeor, row.isPercent)}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-slate-800 bg-purple-50/10">
+                          <td className="py-2.5 px-3 font-mono tabular-nums text-[#1f2d35] bg-[#ecf7f4]/30">
                             {formatCell(row.cEmp, row.isPercent)}
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-xs bg-purple-50/10">
+                          <td className="py-2.5 px-3 font-mono tabular-nums text-xs bg-[#ecf7f4]/30">
                             {renderDiff(row.cTeor, row.cEmp, row.isPercent)}
                           </td>
                         </>
                       )}
 
-                      <td className="py-2.5 px-4 text-slate-500 border-l border-slate-200/80 text-[11px] hidden lg:table-cell">
+                      <td className="py-2.5 px-4 text-[#5a6c77] border-l border-[#cfd8dd] text-[11px] hidden lg:table-cell">
                         {row.note}
                       </td>
                     </tr>
@@ -349,9 +350,9 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
           </div>
 
           {/* Educational Footer Insight */}
-          <div className="p-3.5 bg-slate-50/90 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+          <div className="p-3.5 bg-[#fef5e7] border-t border-[#f4cc92] flex flex-wrap items-center justify-between gap-3 text-xs text-[#7c4306]">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+              <Sparkles className="w-4 h-4 text-[#9a5508] shrink-0" />
               <span>
                 <strong>Wskazówka dydaktyczna:</strong> Statystyki z próby losowej różnią się nieznacznie od parametrów teoretycznych z powodu <em>błędu próbkobrania (losowości)</em>. Wraz ze wzrostem liczebności próby <em>N</em>, statystyki empiryczne dążą do wartości teoretycznych (Prawo Wielkich Liczb).
               </span>

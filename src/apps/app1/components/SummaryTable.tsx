@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Table, Copy, Check, Download, Info } from 'lucide-react';
 import { DatasetConfig, StatisticalSummary } from '../types';
 import { formatStat } from '../utils/statistics';
+import { MathFormula } from '../../../components/MathFormula';
 
 interface SummaryTableProps {
   datasets: DatasetConfig[];
@@ -120,14 +121,14 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
   };
 
   return (
-    <div className="bg-white/50 backdrop-blur-md border-t border-slate-200/60 p-4 sm:p-5">
+    <div className="bg-white rounded-xl border border-[#cfd8dd] shadow-2xs p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-2">
-          <Table className="w-4 h-4 text-slate-700" />
-          <h2 className="text-sm font-bold text-slate-800 tracking-tight">
+          <Table className="w-4 h-4 text-[#344b57]" />
+          <h2 className="text-sm font-bold text-[#1f2d35] tracking-tight">
             Tabela statystyk opisowych
           </h2>
-          <span className="text-xs text-slate-500 hidden sm:inline">
+          <span className="text-xs text-[#6d7b83] hidden sm:inline">
             (Średnia, mediana, odchylenie standardowe oraz kwartyle obliczone z wylosowanej próby)
           </span>
         </div>
@@ -138,13 +139,13 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
             id="copy-summary-tsv-button"
             type="button"
             onClick={handleCopyTSV}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white/70 hover:bg-white border border-slate-200/80 rounded-md transition cursor-pointer backdrop-blur-xs shadow-2xs"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-[#344b57] hover:text-[#1f2d35] bg-[#f4f6f7] hover:bg-[#e8edf0] border border-[#cfd8dd] rounded-md transition cursor-pointer shadow-2xs"
             title="Kopiuj tabelę do schowka (dla Excel / Arkusze Google)"
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                <span className="text-emerald-700">Skopiowano!</span>
+                <Check className="w-3.5 h-3.5 text-[#2a7b6f]" />
+                <span className="text-[#1f5e54]">Skopiowano!</span>
               </>
             ) : (
               <>
@@ -158,7 +159,7 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
             id="download-summary-csv-button"
             type="button"
             onClick={handleDownloadCSV}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white/70 hover:bg-white border border-slate-200/80 rounded-md transition cursor-pointer backdrop-blur-xs shadow-2xs"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-[#344b57] hover:text-[#1f2d35] bg-[#f4f6f7] hover:bg-[#e8edf0] border border-[#cfd8dd] rounded-md transition cursor-pointer shadow-2xs"
             title="Pobierz plik CSV dla programów R, SPSS lub Python"
           >
             <Download className="w-3.5 h-3.5" />
@@ -168,32 +169,44 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
       </div>
 
       {/* Table Container */}
-      <div className="overflow-x-auto rounded-lg border border-slate-200/70 bg-white/60 backdrop-blur-xs shadow-2xs">
-        <table className="w-full text-left border-collapse text-xs">
+      <div className="overflow-x-auto rounded-lg border border-[#cfd8dd] bg-white shadow-2xs">
+        <table className="w-full text-left border-collapse text-xs tabular-nums">
           <thead>
-            <tr className="bg-slate-100/60 text-slate-700 font-bold border-b border-slate-200/80">
+            <tr className="bg-[#f4f6f7] text-[#344b57] font-bold border-b border-[#cfd8dd]">
               <th className="py-2.5 px-3">Grupa</th>
-              <th className="py-2.5 px-3 font-mono">N</th>
-              <th className="py-2.5 px-3 font-mono bg-slate-200/40 text-slate-900 border-x border-slate-200/60">
-                Średnia (M)
+              <th className="py-2.5 px-3">
+                <MathFormula math="N" />
               </th>
-              <th className="py-2.5 px-3 font-mono">Zadana &mu;</th>
-              <th className="py-2.5 px-3 font-mono bg-emerald-50/50 text-emerald-950 border-x border-emerald-100/70">
-                Mediana
+              <th className="py-2.5 px-3 bg-[#e8edf0]/60 text-[#1f2d35] border-x border-[#cfd8dd]">
+                Średnia (<MathFormula math="M" />)
               </th>
-              <th className="py-2.5 px-3 font-mono bg-amber-50/50 text-amber-950 border-x border-amber-100/70">
-                Odchylenie standardowe z próby (SD)
+              <th className="py-2.5 px-3">
+                Zadana <MathFormula math="\mu" />
               </th>
-              <th className="py-2.5 px-3 font-mono">Zadane &sigma;</th>
-              <th className="py-2.5 px-3 font-mono">Q1 (25%)</th>
-              <th className="py-2.5 px-3 font-mono">Q3 (75%)</th>
-              <th className="py-2.5 px-3 font-mono">IQR</th>
+              <th className="py-2.5 px-3 bg-[#ecf7f4] text-[#15453d] border-x border-[#84c5ba]/50">
+                Mediana (<MathFormula math="Q_2" />)
+              </th>
+              <th className="py-2.5 px-3 bg-[#fef5e7] text-[#9a5508] border-x border-[#f4cc92]/60">
+                Odchylenie z próby (<MathFormula math="\text{SD}" />)
+              </th>
+              <th className="py-2.5 px-3">
+                Zadane <MathFormula math="\sigma" />
+              </th>
+              <th className="py-2.5 px-3">
+                <MathFormula math="Q_1" /> (25%)
+              </th>
+              <th className="py-2.5 px-3">
+                <MathFormula math="Q_3" /> (75%)
+              </th>
+              <th className="py-2.5 px-3">
+                <MathFormula math="\text{IQR}" />
+              </th>
               <th className="py-2.5 px-3 font-mono">Min / Max</th>
               <th className="py-2.5 px-3 font-mono">Wąsy</th>
               <th className="py-2.5 px-3 text-center">Odstające</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100/80 font-mono text-slate-700">
+          <tbody className="divide-y divide-[#e2e7ea] font-mono text-[#344b57]">
             {datasets.map((d) => {
               const s = summaries[d.id];
               if (!s) return null;
@@ -207,87 +220,87 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
               };
 
               return (
-                <tr key={d.id} className="hover:bg-white/60 transition-colors">
+                <tr key={d.id} className="hover:bg-[#f7f9fa] transition-colors">
                   {/* Name badge */}
-                  <td className="py-2.5 px-3 font-sans font-semibold text-slate-900 whitespace-nowrap">
+                  <td className="py-2.5 px-3 font-sans font-semibold text-[#1f2d35] whitespace-nowrap">
                     <div className="flex items-center gap-2">
                       <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        className="w-2.5 h-2.5 rounded-[2px] shrink-0"
                         style={{ backgroundColor: d.color.primary }}
                       />
                       <span>{d.name}</span>
-                      <span className="text-[10px] px-1.5 py-0.2 rounded-xs font-normal text-slate-600 bg-slate-200/50">
+                      <span className="text-[10px] px-1.5 py-0.2 rounded-xs font-normal text-[#5a6c77] bg-[#f4f6f7] border border-[#dfe5e8]">
                         {distLabels[d.distributionType] || d.distributionType}
                       </span>
                     </div>
                   </td>
 
                   {/* N */}
-                  <td className="py-2.5 px-3 font-bold text-slate-900">
+                  <td className="py-2.5 px-3 font-bold text-[#1f2d35]">
                     {s.n}
                   </td>
 
                   {/* Sample Mean */}
-                  <td className="py-2.5 px-3 font-bold text-slate-900 bg-slate-100/30 border-x border-slate-200/50">
+                  <td className="py-2.5 px-3 font-bold text-[#1f2d35] bg-[#f7f9fa] border-x border-[#dfe5e8]">
                     {formatStat(s.sampleMean, 2)}
-                    <span className="block text-[10px] font-normal text-slate-400">
+                    <span className="block text-[10px] font-normal text-[#6d7b83]">
                       {meanDiff >= 0 ? `+${formatStat(meanDiff, 2)}` : formatStat(meanDiff, 2)} błąd
                     </span>
                   </td>
 
                   {/* Target Mean */}
-                  <td className="py-2.5 px-3 text-slate-600">
+                  <td className="py-2.5 px-3 text-[#5a6c77]">
                     {formatStat(s.targetMean, 1)}
                   </td>
 
                   {/* Median */}
-                  <td className="py-2.5 px-3 font-bold text-emerald-800 bg-emerald-50/20 border-x border-emerald-100/50">
+                  <td className="py-2.5 px-3 font-bold text-[#1f5e54] bg-[#ecf7f4]/50 border-x border-[#84c5ba]/40">
                     {formatStat(s.median, 2)}
                   </td>
 
                   {/* Sample SD */}
-                  <td className="py-2.5 px-3 font-bold text-amber-800 bg-amber-50/20 border-x border-amber-100/50">
+                  <td className="py-2.5 px-3 font-bold text-[#9a5508] bg-[#fef5e7]/50 border-x border-[#f4cc92]/50">
                     {formatStat(s.sampleSD, 2)}
                   </td>
 
                   {/* Target SD */}
-                  <td className="py-2.5 px-3 text-slate-600">
+                  <td className="py-2.5 px-3 text-[#5a6c77]">
                     {formatStat(s.targetSD, 1)}
                   </td>
 
                   {/* Q1 */}
-                  <td className="py-2.5 px-3 text-slate-600">
+                  <td className="py-2.5 px-3 text-[#5a6c77]">
                     {formatStat(s.q1, 2)}
                   </td>
 
                   {/* Q3 */}
-                  <td className="py-2.5 px-3 text-slate-600">
+                  <td className="py-2.5 px-3 text-[#5a6c77]">
                     {formatStat(s.q3, 2)}
                   </td>
 
                   {/* IQR */}
-                  <td className="py-2.5 px-3 font-medium text-slate-800">
+                  <td className="py-2.5 px-3 font-medium text-[#1f2d35]">
                     {formatStat(s.iqr, 2)}
                   </td>
 
                   {/* Min / Max */}
-                  <td className="py-2.5 px-3 text-slate-500 text-[11px] whitespace-nowrap">
+                  <td className="py-2.5 px-3 text-[#6d7b83] text-[11px] whitespace-nowrap">
                     {formatStat(s.min, 1)} / {formatStat(s.max, 1)}
                   </td>
 
                   {/* Whiskers */}
-                  <td className="py-2.5 px-3 text-slate-500 text-[11px] whitespace-nowrap">
+                  <td className="py-2.5 px-3 text-[#6d7b83] text-[11px] whitespace-nowrap">
                     [{formatStat(s.lowerWhisker, 1)}, {formatStat(s.upperWhisker, 1)}]
                   </td>
 
                   {/* Outliers */}
                   <td className="py-2.5 px-3 text-center">
                     {s.outliers.length > 0 ? (
-                      <span className="inline-block px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100/80 text-rose-800 border border-rose-200">
+                      <span className="inline-block px-1.5 py-0.5 rounded text-[11px] font-bold bg-[#fef2f2] text-[#b91c1c] border border-[#fca5a5]">
                         {s.outliers.length}
                       </span>
                     ) : (
-                      <span className="text-slate-300">0</span>
+                      <span className="text-[#85868c]">0</span>
                     )}
                   </td>
                 </tr>
@@ -298,10 +311,10 @@ export const SummaryTable: React.FC<SummaryTableProps> = ({
       </div>
 
       {/* Classroom Discussion Prompt */}
-      <div className="mt-3 flex items-center gap-2 text-xs text-slate-500">
-        <Info className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+      <div className="mt-3 flex items-center gap-2 text-xs text-[#5a6c77]">
+        <Info className="w-3.5 h-3.5 text-[#ef9421] shrink-0" />
         <span>
-          <strong>Wskazówka dydaktyczna:</strong> Zwróć uwagę, jak zwiększenie wielkości próby <span className="font-mono text-slate-800 font-semibold">N</span> ze 100 w stronę 500 przybliża średnią z próby <span className="font-mono font-semibold">M</span> do wartości oczekiwanej <span className="font-mono font-semibold">&mu;</span> (Prawo Wielkich Liczb) i stabilizuje granice wąsów wykresu skrzynkowego.
+          <strong className="text-[#344b57]">Wskazówka dydaktyczna:</strong> Zwróć uwagę, jak zwiększenie wielkości próby <MathFormula math="N" /> ze 100 w stronę 500 przybliża średnią z próby <MathFormula math="M" /> do wartości oczekiwanej <MathFormula math="\mu" /> (Prawo Wielkich Liczb) i stabilizuje granice wąsów <MathFormula math="[Q_1 - 1{,}5\cdot\text{IQR},\; Q_3 + 1{,}5\cdot\text{IQR}]" />.
         </span>
       </div>
     </div>

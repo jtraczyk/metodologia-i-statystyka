@@ -143,42 +143,42 @@ export const BoxPlotCanvas: React.FC<BoxPlotCanvasProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-transparent relative">
+    <div className="flex-1 flex flex-col min-w-0 bg-white rounded-xl border border-[#cfd8dd] shadow-2xs overflow-hidden relative">
       {/* Top Chart Toolbar */}
-      <div className="px-4 py-2.5 bg-white/60 backdrop-blur-xs border-b border-slate-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="px-4 py-2.5 bg-[#f4f6f7] border-b border-[#dfe5e8] flex flex-wrap items-center justify-between gap-3 text-xs">
         {/* Legend */}
-        <div className="flex items-center flex-wrap gap-4 text-slate-600">
-          <span className="font-semibold text-slate-800">Warstwy i oznaczenia:</span>
+        <div className="flex items-center flex-wrap gap-4 text-[#455a66]">
+          <span className="font-semibold text-[#1f2d35]">Warstwy i oznaczenia:</span>
 
           {layers.showBoxPlot && (
             <div className="flex items-center gap-1.5">
-              <span className="inline-block w-3.5 h-3 bg-white/90 border-2 border-slate-700 rounded-2xs" />
+              <span className="inline-block w-3.5 h-3 bg-white border-2 border-[#344b57] rounded-2xs" />
               <span>IQR (Q1 - Q3)</span>
             </div>
           )}
 
           {layers.showBoxPlot && (
             <div className="flex items-center gap-1.5">
-              <span className="inline-block w-4 h-1 bg-slate-900 rounded-full" />
+              <span className="inline-block w-4 h-1 bg-[#1f2d35] rounded-xs" />
               <span>Mediana</span>
             </div>
           )}
 
           {layers.showMeanMarker && (
             <div className="flex items-center gap-1.5">
-              <span className="inline-block w-2.5 h-2.5 rotate-45 bg-[#E2001A] border border-[#B30015]" />
+              <span className="inline-block w-2.5 h-2.5 rotate-45 bg-[#dc2626] border border-[#991b1b]" />
               <span>Średnia próby (M)</span>
             </div>
           )}
 
           {layers.showViolin && (
             <div className="flex items-center gap-1.5">
-              <span 
-                className="inline-block w-3.5 h-3.5 rounded-full border" 
-                style={{ 
-                  backgroundColor: 'rgba(0, 158, 224, 0.3)', 
-                  borderColor: '#009EE0' 
-                }} 
+              <span
+                className="inline-block w-3.5 h-3.5 rounded-sm border"
+                style={{
+                  backgroundColor: 'rgba(52, 75, 87, 0.22)',
+                  borderColor: '#344b57',
+                }}
               />
               <span>Wykres wiolinowy (rozkład gęstości)</span>
             </div>
@@ -186,16 +186,16 @@ export const BoxPlotCanvas: React.FC<BoxPlotCanvasProps> = ({
 
           {layers.showBoxPlot && (
             <div className="flex items-center gap-1.5">
-              <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#009EE0] border border-black" />
+              <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#ef9421] border border-[#1f2d35]" />
               <span>Wartość odstająca (outlier)</span>
             </div>
           )}
 
           {layers.showPoints && (
             <div className="flex items-center gap-1.5">
-              <span 
-                className="inline-block w-2.5 h-2.5 rounded-full" 
-                style={{ backgroundColor: '#344B57' }} 
+              <span
+                className="inline-block w-2.5 h-2.5 rounded-full"
+                style={{ backgroundColor: '#344b57' }}
               />
               <span>Punkty z szumem losowym (jitter)</span>
             </div>
@@ -208,7 +208,7 @@ export const BoxPlotCanvas: React.FC<BoxPlotCanvasProps> = ({
             id="export-svg-button"
             type="button"
             onClick={handleExportSVG}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-700 hover:text-slate-900 bg-white/70 hover:bg-white rounded-md border border-slate-200/80 transition cursor-pointer backdrop-blur-xs shadow-2xs"
+            className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-[#344b57] hover:text-[#1f2d35] bg-white hover:bg-[#e8edf0] rounded-md border border-[#cfd8dd] transition cursor-pointer shadow-2xs"
             title="Eksportuj wykres jako wektorowy plik SVG"
           >
             <Download className="w-3.5 h-3.5" />
@@ -218,9 +218,9 @@ export const BoxPlotCanvas: React.FC<BoxPlotCanvasProps> = ({
       </div>
 
       {/* Main Plot Area */}
-      <div 
-        ref={containerRef} 
-        className="flex-1 w-full h-full relative overflow-hidden select-none p-2 sm:p-4 flex items-center justify-center min-h-[380px]"
+      <div
+        ref={containerRef}
+        className="flex-1 w-full h-full relative overflow-hidden select-none p-2 sm:p-4 flex items-center justify-center min-h-[380px] bg-white"
       >
         <svg
           id="stats-plot-svg"
@@ -259,7 +259,7 @@ export const BoxPlotCanvas: React.FC<BoxPlotCanvasProps> = ({
                     y1={y}
                     x2={dimensions.width - margin.right}
                     y2={y}
-                    stroke="#e2e8f0"
+                    stroke="#e2e7ea"
                     strokeDasharray="3 3"
                     strokeWidth="1"
                   />
@@ -270,7 +270,7 @@ export const BoxPlotCanvas: React.FC<BoxPlotCanvasProps> = ({
                     textAnchor="end"
                     fontSize="11"
                     fontFamily="monospace"
-                    fill="#64748b"
+                    fill="#5a6c77"
                   >
                     {tick}
                   </text>
@@ -284,7 +284,7 @@ export const BoxPlotCanvas: React.FC<BoxPlotCanvasProps> = ({
               y1={margin.top}
               x2={margin.left}
               y2={margin.top + innerHeight}
-              stroke="#cbd5e1"
+              stroke="#cfd8dd"
               strokeWidth="1.5"
             />
           </g>
@@ -549,8 +549,8 @@ export const BoxPlotCanvas: React.FC<BoxPlotCanvasProps> = ({
                         ${cx},${yMean + 6} 
                         ${cx - 6},${yMean}
                       `}
-                      fill="#E2001A"
-                      stroke="#B30015"
+                      fill="#dc2626"
+                      stroke="#991b1b"
                       strokeWidth="1.5"
                     />
                   </g>
@@ -558,7 +558,7 @@ export const BoxPlotCanvas: React.FC<BoxPlotCanvasProps> = ({
 
                 {/* X-AXIS GROUP LABELS & METRICS */}
                 <g id={`x-label-${dataset.id}`} transform={`translate(${cx}, ${margin.top + innerHeight + 18})`}>
-                  {/* Color pill */}
+                  {/* Color swatch */}
                   <rect
                     x="-6"
                     y="-12"
@@ -572,7 +572,7 @@ export const BoxPlotCanvas: React.FC<BoxPlotCanvasProps> = ({
                     textAnchor="middle"
                     fontSize="13"
                     fontWeight="700"
-                    fill="#1e293b"
+                    fill="#1f2d35"
                   >
                     {dataset.name}
                   </text>
@@ -581,7 +581,7 @@ export const BoxPlotCanvas: React.FC<BoxPlotCanvasProps> = ({
                     textAnchor="middle"
                     fontSize="11"
                     fontFamily="monospace"
-                    fill="#64748b"
+                    fill="#5a6c77"
                   >
                     N = {dataset.n}
                   </text>
@@ -594,20 +594,20 @@ export const BoxPlotCanvas: React.FC<BoxPlotCanvasProps> = ({
         {/* FLOATING INTERACTIVE TOOLTIP */}
         {hover && (
           <div
-            className="absolute z-30 pointer-events-none bg-slate-900 text-white rounded-lg shadow-xl p-3 text-xs border border-slate-700/80 transition-transform -translate-x-1/2 -translate-y-full mb-3"
+            className="absolute z-30 pointer-events-none bg-[#1f2d35] text-white rounded-lg shadow-xl p-3 text-xs border border-[#344b57] transition-transform -translate-x-1/2 -translate-y-full mb-3 tabular-nums"
             style={{
               left: `${hover.x}px`,
               top: `${hover.y}px`,
             }}
           >
             {/* Header */}
-            <div className="flex items-center gap-2 pb-1.5 mb-1.5 border-b border-slate-800">
+            <div className="flex items-center gap-2 pb-1.5 mb-1.5 border-b border-[#344b57]">
               <span
-                className="w-2.5 h-2.5 rounded-full"
+                className="w-2.5 h-2.5 rounded-[2px]"
                 style={{ backgroundColor: hover.datasetColor }}
               />
-              <span className="font-bold text-slate-100">{hover.datasetName}</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded-xs bg-slate-800 text-slate-400 capitalize">
+              <span className="font-bold text-white">{hover.datasetName}</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded-xs bg-[#253640] text-[#cfd8dd] capitalize">
                 {hover.type === 'box'
                   ? 'Wykres skrzynkowy (Box plot)'
                   : hover.type === 'mean'
@@ -624,15 +624,15 @@ export const BoxPlotCanvas: React.FC<BoxPlotCanvasProps> = ({
             {hover.type === 'outlier' && (
               <div className="space-y-1 font-mono text-[11px]">
                 <div>
-                  <span className="text-slate-400">Wartość odstająca:</span>{' '}
-                  <span className="font-bold text-amber-300">
+                  <span className="text-[#cfd8dd]">Wartość odstająca:</span>{' '}
+                  <span className="font-bold text-[#ef9421]">
                     {formatStat(hover.data.value || 0, 3)}
                   </span>
                 </div>
-                <div className="text-[10px] text-slate-400">
+                <div className="text-[10px] text-[#cfd8dd]">
                   Granice wąsów Tukeya: [{formatStat(hover.data.lowerWhisker || 0, 1)}, {formatStat(hover.data.upperWhisker || 0, 1)}]
                 </div>
-                <div className="text-[10px] text-slate-500">
+                <div className="text-[10px] text-[#85868c]">
                   Punkt leży poza 1.5 &times; IQR od krawędzi pudełka
                 </div>
               </div>
@@ -642,13 +642,13 @@ export const BoxPlotCanvas: React.FC<BoxPlotCanvasProps> = ({
             {hover.type === 'point' && (
               <div className="space-y-0.5 font-mono">
                 <div>
-                  <span className="text-slate-400">Wartość:</span>{' '}
-                  <span className="font-bold text-indigo-300">
+                  <span className="text-[#cfd8dd]">Wartość:</span>{' '}
+                  <span className="font-bold text-[#ef9421]">
                     {formatStat(hover.data.value || 0, 3)}
                   </span>
                 </div>
                 {hover.data.pointIndex && (
-                  <div className="text-[10px] text-slate-500">
+                  <div className="text-[10px] text-[#85868c]">
                     Obserwacja #{hover.data.pointIndex}
                   </div>
                 )}
@@ -659,10 +659,10 @@ export const BoxPlotCanvas: React.FC<BoxPlotCanvasProps> = ({
             {hover.type === 'mean' && (
               <div className="space-y-1 font-mono">
                 <div>
-                  <span className="text-red-400 font-bold">Średnia z próby (M):</span>{' '}
+                  <span className="text-[#fca5a5] font-bold">Średnia z próby (M):</span>{' '}
                   <span className="font-bold text-white">{formatStat(hover.data.mean || 0, 2)}</span>
                 </div>
-                <div className="text-[10px] text-slate-400">
+                <div className="text-[10px] text-[#cfd8dd]">
                   Mediana: {formatStat(hover.data.median || 0, 2)}
                 </div>
               </div>
@@ -671,11 +671,11 @@ export const BoxPlotCanvas: React.FC<BoxPlotCanvasProps> = ({
             {/* Content for Violin */}
             {hover.type === 'violin' && (
               <div className="space-y-1">
-                <div className="text-emerald-300 font-semibold">Wykres wiolinowy</div>
-                <div className="text-slate-300 text-[11px]">
+                <div className="text-[#84c5ba] font-semibold">Wykres wiolinowy</div>
+                <div className="text-[#cfd8dd] text-[11px]">
                   Oszacowana gęstość prawdopodobieństwa dla N={hover.data.n}
                 </div>
-                <div className="font-mono text-[10px] text-slate-400">
+                <div className="font-mono text-[10px] text-[#85868c]">
                   Średnia (M): {formatStat(hover.data.mean || 0, 1)} | Mediana: {formatStat(hover.data.median || 0, 1)}
                 </div>
               </div>
@@ -685,32 +685,32 @@ export const BoxPlotCanvas: React.FC<BoxPlotCanvasProps> = ({
             {hover.type === 'box' && (
               <div className="grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-[11px]">
                 <div>
-                  <span className="text-slate-400">Mediana:</span>{' '}
+                  <span className="text-[#cfd8dd]">Mediana:</span>{' '}
                   <span className="font-bold text-white">{formatStat(hover.data.median || 0, 2)}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400">Średnia (M):</span>{' '}
-                  <span className="font-bold text-red-300">{formatStat(hover.data.mean || 0, 2)}</span>
+                  <span className="text-[#cfd8dd]">Średnia (M):</span>{' '}
+                  <span className="font-bold text-[#fca5a5]">{formatStat(hover.data.mean || 0, 2)}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400">Kwartyl dolny Q1 (25%):</span>{' '}
+                  <span className="text-[#cfd8dd]">Kwartyl dolny Q1 (25%):</span>{' '}
                   <span>{formatStat(hover.data.q1 || 0, 2)}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400">Kwartyl górny Q3 (75%):</span>{' '}
+                  <span className="text-[#cfd8dd]">Kwartyl górny Q3 (75%):</span>{' '}
                   <span>{formatStat(hover.data.q3 || 0, 2)}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400">Rozstęp ćwiartkowy IQR:</span>{' '}
-                  <span className="text-indigo-300">{formatStat(hover.data.iqr || 0, 2)}</span>
+                  <span className="text-[#cfd8dd]">Rozstęp ćwiartkowy IQR:</span>{' '}
+                  <span className="text-[#84c5ba]">{formatStat(hover.data.iqr || 0, 2)}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400">Wartości odstające:</span>{' '}
-                  <span className={hover.data.outliersCount ? 'text-rose-400 font-bold' : 'text-slate-400'}>
+                  <span className="text-[#cfd8dd]">Wartości odstające:</span>{' '}
+                  <span className={hover.data.outliersCount ? 'text-[#ef9421] font-bold' : 'text-[#85868c]'}>
                     {hover.data.outliersCount || 0}
                   </span>
                 </div>
-                <div className="col-span-2 text-[10px] text-slate-400 pt-1 border-t border-slate-800">
+                <div className="col-span-2 text-[10px] text-[#cfd8dd] pt-1 border-t border-[#344b57]">
                   Wąsy Tukeya: [{formatStat(hover.data.lowerWhisker || 0, 1)}, {formatStat(hover.data.upperWhisker || 0, 1)}]
                 </div>
               </div>

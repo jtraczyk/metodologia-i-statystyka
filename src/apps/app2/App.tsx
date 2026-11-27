@@ -706,7 +706,7 @@ export default function App() {
   );
 
   return (
-    <div className="flex flex-col text-slate-800 antialiased font-sans">
+    <div className="flex flex-col text-[#344b57] antialiased font-sans">
       {/* Module Context Toolbar */}
       <ModuleContextBar
         title="Centralne twierdzenie graniczne"

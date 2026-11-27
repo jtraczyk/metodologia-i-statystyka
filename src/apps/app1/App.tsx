@@ -343,7 +343,7 @@ export default function App() {
   ];
 
   return (
-    <div className="flex flex-col font-sans text-slate-800 antialiased selection:bg-amber-100 selection:text-slate-900">
+    <div className="flex flex-col font-sans text-[#344b57] antialiased selection:bg-[#ef9421]/20 selection:text-[#1f2d35]">
       {/* Module Context Toolbar */}
       <ModuleContextBar
         title="Statystyki opisowe i wykres skrzynkowy"

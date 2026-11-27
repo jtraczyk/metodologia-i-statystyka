@@ -74,9 +74,9 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
   const confidencePercent = Math.round(confidenceLevel * 100);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
+    <div className="bg-white rounded-xl border border-[#cfd8dd] shadow-2xs overflow-hidden flex flex-col">
       {/* Visual Canvas Area */}
-      <div className="relative w-full bg-slate-50/50 p-2 sm:p-3 overflow-hidden">
+      <div className="relative w-full bg-[#fafbfc] p-2 sm:p-3 overflow-hidden">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="w-full h-auto select-none font-sans block"
@@ -100,14 +100,14 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
              ==================================================================== */}
           <g id="ci-dance-group">
             {/* Header Title & Live Counter */}
-            <text x={margin.left} y={plotTop - 18} fill="#D37E00" className="text-xs font-bold tracking-tight">
+            <text x={margin.left} y={plotTop - 18} fill="#344b57" className="text-xs font-bold tracking-tight">
               Taniec przedziałów ufności ({confidencePercent}% CI)
             </text>
-            <text x={margin.left + 270} y={plotTop - 18} fill="#64748b" className="text-[11px] font-medium">
-              Liczba prób: <tspan className="font-bold text-slate-800">{samples.length}</tspan> | Pokrycie μ:{' '}
+            <text x={margin.left + 270} y={plotTop - 18} fill="#5a6c77" className="text-[11px] font-medium tabular-nums">
+              Liczba prób: <tspan className="font-bold fill-[#1f2d35]">{samples.length}</tspan> | Pokrycie μ:{' '}
               <tspan
                 className="font-bold font-mono"
-                fill={coverageStats.coverageRate >= confidenceLevel - 0.05 ? '#15803d' : '#009EE0'}
+                fill={coverageStats.coverageRate >= confidenceLevel - 0.05 ? '#1f5e54' : '#b91c1c'}
               >
                 {coverageStats.coveredCount}/{coverageStats.totalCount || 0} ({formatNum(coverageStats.coverageRate * 100, 1)}%)
               </tspan>
@@ -120,7 +120,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
               width={plotWidth}
               height={plotHeight}
               fill="#ffffff"
-              stroke="#e2e8f0"
+              stroke="#dfe5e8"
               strokeWidth="1"
               rx="8"
             />
@@ -136,8 +136,8 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                     y={plotTop}
                     width={rightBoxWidth}
                     height={plotHeight}
-                    fill="#f8fafc"
-                    stroke="#cbd5e1"
+                    fill="#f4f6f7"
+                    stroke="#cfd8dd"
                     strokeWidth="1"
                     rx="6"
                   />
@@ -146,14 +146,16 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                     x={rightBoxX + 22}
                     y={plotTop + 16}
                     textAnchor="middle"
-                    className="text-[9.5px] font-bold fill-slate-500 uppercase tracking-wider"
+                    fill="#5a6c77"
+                    className="text-[9.5px] font-bold uppercase tracking-wider"
                   >
                     Status
                   </text>
                   <text
                     x={rightBoxX + 46}
                     y={plotTop + 16}
-                    className="text-[10.5px] font-bold fill-slate-700 uppercase tracking-wider"
+                    fill="#344b57"
+                    className="text-[10.5px] font-bold uppercase tracking-wider"
                   >
                     Wartość p
                   </text>
@@ -162,7 +164,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                     y1={plotTop + 23}
                     x2={rightBoxX + rightBoxWidth - 6}
                     y2={plotTop + 23}
-                    stroke="#e2e8f0"
+                    stroke="#dfe5e8"
                     strokeWidth="1"
                   />
                 </g>
@@ -179,7 +181,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   y1={plotTop}
                   x2={xPos}
                   y2={plotBottom}
-                  stroke="#f1f5f9"
+                  stroke="#eef2f4"
                   strokeWidth="1"
                 />
               );
@@ -194,7 +196,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   y1={plotTop}
                   x2={scaleX(population.mean)}
                   y2={plotBottom}
-                  stroke="#334155"
+                  stroke="#344b57"
                   strokeWidth="2"
                   strokeDasharray="5 3"
                 />
@@ -202,7 +204,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   cx={scaleX(population.mean)}
                   cy={plotTop + 8}
                   r="3.5"
-                  fill="#334155"
+                  fill="#344b57"
                 />
                 {/* μ Label Badge at top */}
                 <rect
@@ -212,14 +214,15 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                   height="16"
                   rx="4"
                   fill="#ffffff"
-                  stroke="#cbd5e1"
+                  stroke="#cfd8dd"
                   strokeWidth="0.8"
                 />
                 <text
                   x={scaleX(population.mean)}
                   y={plotTop + 12}
                   textAnchor="middle"
-                  className="text-[10px] font-extrabold fill-slate-800"
+                  fill="#1f2d35"
+                  className="text-[10px] font-extrabold tabular-nums"
                 >
                   Prawdziwe μ = {formatNum(population.mean, 1)}
                 </text>
@@ -239,8 +242,8 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                 const xLow = scaleX(sample.ciLower);
                 const xUp = scaleX(sample.ciUpper);
 
-                const barColor = isCovered ? '#F29400' : '#009EE0';
-                const dotColor = isCovered ? (isLatest ? '#FBBF24' : '#F29400') : '#009EE0';
+                const barColor = isCovered ? '#2a7b6f' : '#dc2626';
+                const dotColor = isCovered ? (isLatest ? '#1f5e54' : '#2a7b6f') : '#dc2626';
 
                 return (
                   <g
@@ -256,8 +259,8 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                       y={-rowHeight / 2}
                       width={plotWidth - 2}
                       height={rowHeight}
-                      fill={isLatest ? (isCovered ? '#fffbeb' : '#f0f9ff') : (idx % 2 === 0 ? '#fafafa' : '#ffffff')}
-                      opacity={isLatest ? 0.95 : 0.6}
+                      fill={isLatest ? (isCovered ? '#ecf7f4' : '#fef2f2') : (idx % 2 === 0 ? '#fafbfc' : '#ffffff')}
+                      opacity={isLatest ? 0.95 : 0.7}
                       rx="3"
                     />
 
@@ -265,7 +268,8 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                     <text
                       x={margin.left + 8}
                       y={3.5}
-                      className="text-[9.5px] font-mono fill-slate-400 font-semibold"
+                      fill="#6d7b83"
+                      className="text-[9.5px] font-mono font-semibold tabular-nums"
                     >
                       #{samples.length - idx}
                     </text>
@@ -313,7 +317,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                       className={isLatest ? 'animate-ci-pulse' : undefined}
                     />
 
-                    {/* Subtle pulse ring for latest drawn sample */}
+                    {/* Subtle ring for latest drawn sample */}
                     {isLatest && (
                       <circle
                         cx={xMean}
@@ -322,7 +326,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                         fill="none"
                         stroke={barColor}
                         strokeWidth="1.5"
-                        opacity="0.6"
+                        opacity="0.55"
                       />
                     )}
 
@@ -332,20 +336,20 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                       const isSignificantP05 = sample.pValue < 0.05;
                       return (
                         <g transform={`translate(${rightBoxX}, 0)`}>
-                          {/* Status Icon Indicator: Green (p >= 0.05) or Red (p < 0.05) */}
+                          {/* Status Icon Indicator: Teal (p >= 0.05) or Crimson (p < 0.05) */}
                           <circle
                             cx={22}
                             cy={0}
                             r={7.5}
-                            fill={isSignificantP05 ? '#fee2e2' : '#dcfce7'}
-                            stroke={isSignificantP05 ? '#dc2626' : '#16a34a'}
+                            fill={isSignificantP05 ? '#fef2f2' : '#ecf7f4'}
+                            stroke={isSignificantP05 ? '#dc2626' : '#2a7b6f'}
                             strokeWidth="1.5"
                           />
                           <text
                             x={22}
                             y={3.5}
                             textAnchor="middle"
-                            fill={isSignificantP05 ? '#b91c1c' : '#15803d'}
+                            fill={isSignificantP05 ? '#b91c1c' : '#1f5e54'}
                             className="text-[10px] font-extrabold"
                           >
                             {isSignificantP05 ? '✗' : '✓'}
@@ -355,8 +359,8 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                           <text
                             x={46}
                             y={4.5}
-                            fill="#0f172a"
-                            className="text-[13px] font-mono font-bold"
+                            fill="#1f2d35"
+                            className="text-[13px] font-mono font-bold tabular-nums"
                           >
                             p = {formatNum(sample.pValue, 3)}
                             {isSignificantP05 && ' *'}
@@ -372,18 +376,17 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
               {samples.length === 0 && (
                 <g transform={`translate(${margin.left + plotWidth / 2}, ${plotTop + plotHeight / 2})`}>
                   <rect
-                    x="-180"
+                    x="-190"
                     y="-20"
-                    width="360"
+                    width="380"
                     height="40"
                     rx="10"
                     fill="#ffffff"
-                    stroke="#cbd5e1"
+                    stroke="#cfd8dd"
                     strokeWidth="1"
-                    className="shadow-xs"
                   />
-                  <text textAnchor="middle" y="5" fill="#64748b" className="text-xs font-medium">
-                    Brak prób. Kliknij „Wylosuj 1 próbkę” lub „Automatyczne losowanie” →
+                  <text textAnchor="middle" y="5" fill="#5a6c77" className="text-xs font-medium">
+                    ← Brak prób. Kliknij „Wylosuj 1 próbkę” lub „Automatyczne losowanie”
                   </text>
                 </g>
               )}
@@ -399,14 +402,15 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
                     y1={plotBottom}
                     x2={xPos}
                     y2={plotBottom + 5}
-                    stroke="#94a3b8"
+                    stroke="#8d9da6"
                     strokeWidth="1"
                   />
                   <text
                     x={xPos}
                     y={plotBottom + 18}
                     textAnchor="middle"
-                    className="text-[10px] fill-slate-600 font-mono font-medium"
+                    fill="#5a6c77"
+                    className="text-[10px] font-mono font-medium tabular-nums"
                   >
                     {xVal}
                   </text>
@@ -419,7 +423,7 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
               x={margin.left + plotWidth / 2}
               y={plotBottom + 35}
               textAnchor="middle"
-              fill="#9a3412"
+              fill="#344b57"
               className="text-xs font-semibold"
             >
               Wartość cechy / Średnia z próby (x̄) wraz z przedziałem {confidencePercent}% CI
@@ -429,44 +433,43 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
       </div>
 
       {/* Interactive Bottom Toolbar: Educational Legend & Latest Readout */}
-      <div className="border-t border-slate-200 bg-white px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="border-t border-[#dfe5e8] bg-white px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
         {/* Dynamic Color Legend */}
-        <div className="flex flex-wrap items-center gap-4 text-slate-600">
+        <div className="flex flex-wrap items-center gap-4 text-[#455a66]">
           <div className="flex items-center gap-1.5">
-            <span className="w-3.5 h-1.5 rounded-full bg-[#F29400] inline-block"></span>
-            <span>Zawiera prawdziwe μ (sukces, p ≥ α)</span>
+            <span className="w-3.5 h-1.5 rounded-full bg-[#2a7b6f] inline-block"></span>
+            <span className="font-medium text-[#15453d]">Zawiera prawdziwe μ (sukces, p ≥ α)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3.5 h-1.5 rounded-full inline-block" style={{ backgroundColor: '#009EE0' }}></span>
-            <span className="font-semibold" style={{ color: '#009EE0' }}>
+            <span className="w-3.5 h-1.5 rounded-full bg-[#dc2626] inline-block"></span>
+            <span className="font-semibold text-[#b91c1c]">
               Chybił μ (brak pokrycia, p &lt; α)
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-4 h-0.5 border-t-2 border-dashed border-slate-700"></span>
-            <span className="font-medium text-slate-800">Prawdziwe μ = {formatNum(population.mean, 1)}</span>
+            <span className="w-4 h-0.5 border-t-2 border-dashed border-[#344b57]"></span>
+            <span className="font-medium text-[#1f2d35] tabular-nums">Prawdziwe μ = {formatNum(population.mean, 1)}</span>
           </div>
         </div>
 
         {/* Latest Sample Readout */}
         {currentSample && (
-          <div className="flex items-center gap-2 text-slate-700 font-medium bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200">
-            <span className="text-slate-500 font-sans">Ostatnia:</span>
-            <span className="font-mono font-bold text-slate-900">
+          <div className="flex items-center gap-2 text-[#455a66] font-medium bg-[#f7f9fa] px-2.5 py-1 rounded-lg border border-[#dfe5e8] tabular-nums">
+            <span className="text-[#5a6c77] font-sans">Ostatnia:</span>
+            <span className="font-mono font-bold text-[#1f2d35]">
               x̄ = {formatNum(currentSample.mean, 2)}
             </span>
-            <span className="text-slate-400">·</span>
-            <span className="font-mono text-slate-700">
+            <span className="text-[#8d9da6]">·</span>
+            <span className="font-mono text-[#344b57]">
               {confidencePercent}% CI: [{formatNum(currentSample.ciLower, 1)}, {formatNum(currentSample.ciUpper, 1)}]
             </span>
-            <span className="text-slate-400">·</span>
+            <span className="text-[#8d9da6]">·</span>
             <span
-              className="font-mono font-bold px-1.5 py-0.5 rounded border"
-              style={
+              className={`font-mono font-bold px-1.5 py-0.5 rounded border ${
                 !currentSample.containsMu
-                  ? { backgroundColor: '#f0f9ff', color: '#009EE0', borderColor: '#009EE0' }
-                  : { backgroundColor: '#dcfce7', color: '#15803d', borderColor: '#86efac' }
-              }
+                  ? 'bg-[#fef2f2] text-[#b91c1c] border-[#fca5a5]'
+                  : 'bg-[#ecf7f4] text-[#1f5e54] border-[#84c5ba]'
+              }`}
             >
               p = {formatNum(currentSample.pValue, 3)}
               {!currentSample.containsMu && ' *'}
