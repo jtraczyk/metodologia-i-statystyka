@@ -12,9 +12,10 @@ import App3 from './apps/app3/App';
 import App4 from './apps/app4/App';
 import App5 from './apps/app5/App';
 import App6 from './apps/app6/App';
+import App7 from './apps/app7/App';
 
 export default function App() {
-  const [activeTabNumber, setActiveTabNumber] = useState<1 | 2 | 3 | 4 | 5 | 6>(1);
+  const [activeTabNumber, setActiveTabNumber] = useState<1 | 2 | 3 | 4 | 5 | 6 | 7>(1);
 
   return (
     <div className="min-h-screen bg-[#f7f7f7] flex flex-col font-sans text-[#344b57] selection:bg-[#ef9421] selection:text-white">
@@ -59,6 +60,7 @@ export default function App() {
         {activeTabNumber === 4 && <App4 />}
         {activeTabNumber === 5 && <App5 />}
         {activeTabNumber === 6 && <App6 />}
+        {activeTabNumber === 7 && <App7 />}
       </main>
 
       {/* Clean CRIDM Academic Footer */}

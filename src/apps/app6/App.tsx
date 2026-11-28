@@ -112,7 +112,7 @@ export default function App6() {
     <div className="flex flex-col text-[#344b57] antialiased font-sans">
       {/* Module Context Toolbar */}
       <ModuleContextBar
-        title="Korelacja i regresja liniowa (r, R², p)"
+        title="Korelacja"
         badge="Aplikacja 6"
         presets={presets}
         onSelectPreset={handleSelectPreset}

@@ -77,7 +77,7 @@ export default function App5() {
     <div className="flex flex-col text-[#344b57] antialiased font-sans">
       {/* Module Context Toolbar */}
       <ModuleContextBar
-        title="Porównanie dwóch średnich (test t / z)"
+        title="Porównanie dwóch średnich"
         badge="Aplikacja 5"
         presets={presets}
         onSelectPreset={handleSelectPreset}

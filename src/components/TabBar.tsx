@@ -4,13 +4,13 @@
  */
 
 import React from 'react';
-import { BarChart2, Activity, LineChart, GitCommit, Scale, GitCompare, LucideIcon } from 'lucide-react';
+import { BarChart2, Activity, LineChart, GitCommit, Scale, GitCompare, Box, LucideIcon } from 'lucide-react';
 import { AppTab } from '../types/appTab';
 
 interface TabBarProps {
   tabs: AppTab[];
   activeTabNumber: number;
-  onSelectTab: (tabNumber: 1 | 2 | 3 | 4 | 5 | 6) => void;
+  onSelectTab: (tabNumber: 1 | 2 | 3 | 4 | 5 | 6 | 7) => void;
 }
 
 const iconMap: Record<string, LucideIcon> = {
@@ -20,6 +20,7 @@ const iconMap: Record<string, LucideIcon> = {
   GitCommit,
   Scale,
   GitCompare,
+  Box,
 };
 
 export const TabBar: React.FC<TabBarProps> = ({
@@ -30,7 +31,7 @@ export const TabBar: React.FC<TabBarProps> = ({
   return (
     <div className="bg-white border-t border-[#e2e7ea]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 py-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 py-2">
           {tabs.map((tab) => {
             const isActive = tab.tabNumber === activeTabNumber;
             const Icon = iconMap[tab.iconName] || BarChart2;
@@ -39,7 +40,7 @@ export const TabBar: React.FC<TabBarProps> = ({
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => onSelectTab(tab.tabNumber as 1 | 2 | 3 | 4 | 5 | 6)}
+                onClick={() => onSelectTab(tab.tabNumber)}
                 className={`relative flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-2 rounded-xl text-left transition-colors border min-h-[44px] cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ef9421] ${
                   isActive
                     ? 'bg-[#344b57] text-white border-[#253640] shadow-xs ring-1 ring-[#ef9421]/60'
