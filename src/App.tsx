@@ -72,7 +72,7 @@ export default function App() {
             </span>
             <span className="hidden sm:inline text-[#cfd8dd]" aria-hidden="true">·</span>
             <span className="text-[#85868c]">
-              Ostatnia aktualizacja: listopad 2026 r.
+              Ostatnia aktualizacja: 30 listopada 2026 r.
             </span>
           </div>
           <div className="flex items-center gap-2">

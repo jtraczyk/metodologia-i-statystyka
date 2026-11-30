@@ -70,10 +70,10 @@ export const StatsGuideModal: React.FC<StatsGuideModalProps> = ({ isOpen, onClos
 
           <div className="p-3.5 rounded-xl bg-[#f7f9fa] border border-[#dfe5e8]">
             <h4 className="font-bold text-[#1f2d35] mb-1">
-              4. Założenia (liniowość, homoskedastyczność), Cook (<MathFormula math="D_i" />) i APA 7
+              4. Założenia (liniowość, homoskedastyczność, normalność reszt), Cook (<MathFormula math="D_i" />) i APA 7
             </h4>
             <p className="text-xs">
-              Poprawność testów <MathFormula math="t" /> i <MathFormula math="F" /> wymaga liniowości zależności (sprawdzanej testem <strong>RESET Ramseya</strong> i krzywą LOESS) oraz stałej wariancji reszt (test <strong>Breuscha–Pagana</strong> i wykres Scale–Location). Odległość Cooka <MathFormula math="D_i > 0{,}5" /> (lub <MathFormula math="> 1{,}0" />) wskazuje obserwację realnie zniekształcającą płaszczyznę, podczas gdy czuły próg <MathFormula math="4/(N-k-1)" /> służy wyłącznie wstępnemu przeglądowi skrajnych punktów.
+              Poprawność testów <MathFormula math="t" /> i <MathFormula math="F" /> wymaga liniowości zależności (test <strong>RESET Ramseya</strong> i krzywa LOESS), stałej wariancji reszt (test <strong>Breuscha–Pagana</strong> i wykres Scale–Location) oraz normalności rozkładu reszt (test <strong>Shapiro–Wilka</strong>, histogram i wykres Q–Q). Odległość Cooka <MathFormula math="D_i > 0{,}5" /> (lub <MathFormula math="> 1{,}0" />) wskazuje obserwację realnie zniekształcającą płaszczyznę, podczas gdy czuły próg <MathFormula math="4/(N-k-1)" /> służy wyłącznie wstępnemu przeglądowi skrajnych punktów.
             </p>
           </div>
         </div>

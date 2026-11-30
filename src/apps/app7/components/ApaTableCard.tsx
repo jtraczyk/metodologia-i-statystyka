@@ -164,7 +164,7 @@ export const ApaTableCard: React.FC<ApaTableCardProps> = ({ config, analysis }) 
         <div className="flex items-center gap-2">
           <FileSpreadsheet className="w-4 h-4 text-[#344b57]" />
           <h3 className="text-sm sm:text-base font-bold text-[#1f2d35]">
-            Raportowanie wyników w standardzie APA 7
+            Raportowanie wyników
           </h3>
         </div>
 

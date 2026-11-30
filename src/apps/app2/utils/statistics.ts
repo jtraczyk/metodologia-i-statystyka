@@ -46,6 +46,13 @@ export function randomStandardNormal(rng: () => number = Math.random): number {
   return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
 }
 
+const SKEWED_LOGN_SIGMA = 0.5;
+const SKEWED_LOGN_MEAN = Math.exp((SKEWED_LOGN_SIGMA * SKEWED_LOGN_SIGMA) / 2);
+const SKEWED_LOGN_SD = Math.sqrt(
+  (Math.exp(SKEWED_LOGN_SIGMA * SKEWED_LOGN_SIGMA) - 1) *
+    Math.exp(SKEWED_LOGN_SIGMA * SKEWED_LOGN_SIGMA)
+);
+
 /**
  * Generates a single random variate from the chosen population type,
  * guaranteed to have expected value mu and standard deviation sigma.
@@ -70,13 +77,11 @@ export function sampleOneFromPopulation(
       return mean - halfWidth + 2 * halfWidth * u;
     }
     case 'skewed': {
-      // Right-skewed distribution (shifted exponential):
-      // Exp(lambda = 1/sd) has mean sd and variance sd^2.
-      // Shift by (mean - sd) gives E[X] = mean and Var[X] = sd^2, skewness = 2.
-      let u = rng();
-      while (u <= 1e-10) u = rng();
-      const expVal = -Math.log(u) * sd; // Exp(1/sd)
-      return mean - sd + expVal;
+      // Smooth unimodal right-skewed distribution (standardized log-normal, sigma_ln = 0.50):
+      // E[X] = mean, SD[X] = sd, skewness ≈ +1.75.
+      const z = randomStandardNormal(rng);
+      const logn = Math.exp(SKEWED_LOGN_SIGMA * z);
+      return mean + sd * ((logn - SKEWED_LOGN_MEAN) / SKEWED_LOGN_SD);
     }
     case 'bimodal': {
       // Equal mixture of two Gaussians:
@@ -134,10 +139,12 @@ export function evaluatePopulationPdf(
     }
 
     case 'skewed': {
-      const shift = mean - sd;
-      if (x < shift) return 0;
-      const lambda = 1 / sd;
-      return lambda * Math.exp(-lambda * (x - shift));
+      const scale = sd / SKEWED_LOGN_SD;
+      const shift = mean - scale * SKEWED_LOGN_MEAN;
+      const logn = (x - shift) / scale;
+      if (logn <= 1e-12) return 0;
+      const u = Math.log(logn) / SKEWED_LOGN_SIGMA;
+      return standardNormalPdf(u) / (scale * logn * SKEWED_LOGN_SIGMA);
     }
 
     case 'bimodal': {
@@ -164,6 +171,34 @@ export function getPopulationPdfCurve(
 ): { x: number; y: number }[] {
   const points: { x: number; y: number }[] = [];
   const dx = (maxX - minX) / (stepCount - 1);
+
+  if (type === 'uniform' && sd > 0) {
+    const halfWidth = Math.sqrt(3) * sd;
+    const a = mean - halfWidth;
+    const b = mean + halfWidth;
+    const h = 1 / (2 * halfWidth);
+    let aInserted = false;
+    let bInserted = false;
+
+    for (let i = 0; i < stepCount; i++) {
+      const x = minX + i * dx;
+      if (!aInserted && a >= minX && a <= maxX && x >= a - 1e-7) {
+        points.push({ x: a, y: 0 });
+        points.push({ x: a, y: h });
+        aInserted = true;
+        if (Math.abs(x - a) < 1e-7) continue;
+      }
+      if (!bInserted && b >= minX && b <= maxX && x >= b - 1e-7) {
+        points.push({ x: b, y: h });
+        points.push({ x: b, y: 0 });
+        bInserted = true;
+        if (Math.abs(x - b) < 1e-7) continue;
+      }
+      const y = evaluatePopulationPdf(x, type, mean, sd);
+      points.push({ x, y });
+    }
+    return points;
+  }
 
   for (let i = 0; i < stepCount; i++) {
     const x = minX + i * dx;

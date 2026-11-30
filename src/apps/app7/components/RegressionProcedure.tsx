@@ -44,7 +44,7 @@ export const RegressionProcedure: React.FC<RegressionProcedureProps> = ({
           <Calculator className="w-4 h-4 text-[#344b57] shrink-0" />
           <div>
             <span className="text-xs sm:text-sm font-bold text-[#1f2d35]">
-              Procedura obliczeniowa regresji MNK (krok po kroku w LaTeX)
+              Procedura obliczeniowa regresji
             </span>
             <span className="block text-[11px] text-[#5a6c77]">
               {isOpen

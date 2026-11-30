@@ -13,6 +13,7 @@ import {
   ModelSummary,
   PointDiagnostic,
   PredictorStats,
+  QqPoint,
   RegressionAnalysis,
   RegressionConfig,
 } from '../types';
@@ -133,8 +134,15 @@ function normalInv(p: number): number {
   const d1 = 1.432788;
   const d2 = 0.189269;
   const d3 = 0.001308;
-  const z = t - (c0 + (c1 + c2 * t) * t) / (1 + ((d1 + d2 * t) * t + d3 * t) * t);
-  return isLower ? -z : z;
+  let z = t - (c0 + (c1 + c2 * t) * t) / (1 + (d1 + (d2 + d3 * t) * t) * t);
+  z = isLower ? -z : z;
+  for (let i = 0; i < 3; i++) {
+    const err = normalCdf(z) - p;
+    const pdf = Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+    if (Math.abs(err) < 1e-10 || pdf <= 0) break;
+    z -= err / pdf;
+  }
+  return z;
 }
 
 function tPdf(t: number, df: number): number {
@@ -295,11 +303,20 @@ export function materializePoints3D(
     const heteroScale =
       config.assumptionPattern === 'heteroscedastic' ? Math.max(0.2, 1 + 0.65 * zX1) : 1;
 
+    // Right-skewed residual noise (standardized log-normal sigma_ln = 0.65 -> mean 0, SD 1, skew +2.26)
+    let epsTerm = p.zEps;
+    if (config.assumptionPattern === 'skewed_residuals') {
+      const s = 0.65;
+      const mL = Math.exp((s * s) / 2);
+      const sdL = Math.sqrt((Math.exp(s * s) - 1) * Math.exp(s * s));
+      epsTerm = (Math.exp(s * p.zEps) - mL) / sdL;
+    }
+
     const rawY =
       SCALE_MEAN_Y +
       SCALE_SD_Y * (config.slope1 * zX1 + b2Effective * zX2) +
       nonlinTerm +
-      config.noiseSD * heteroScale * p.zEps;
+      config.noiseSD * heteroScale * epsTerm;
 
     return {
       id: p.id,
@@ -668,6 +685,102 @@ function computeLoessCurve(
   return result;
 }
 
+/**
+ * Royston (1992/1995) AS R94 Shapiro-Wilk normality test (3 <= n <= 5000).
+ */
+export function computeShapiroWilk(values: number[]): { w: number; p: number } {
+  const n = values.length;
+  if (n < 3) return { w: 1, p: 1 };
+
+  const sorted = values.slice().sort((a, b) => a - b);
+  const range = sorted[n - 1] - sorted[0];
+  if (range < 1e-12) return { w: 1, p: 1 };
+
+  const mean = sorted.reduce((s, v) => s + v, 0) / n;
+  const ss = sorted.reduce((s, v) => s + (v - mean) * (v - mean), 0);
+  if (ss < 1e-12) return { w: 1, p: 1 };
+
+  if (n === 3) {
+    const a1 = Math.SQRT1_2;
+    const b = a1 * (sorted[2] - sorted[0]);
+    const w = Math.min(1, Math.max(0, (b * b) / ss));
+    const p = Math.max(0.00001, Math.min(1, (6 / Math.PI) * (Math.asin(Math.sqrt(w)) - Math.asin(Math.sqrt(0.75)))));
+    return { w, p };
+  }
+
+  const m: number[] = new Array(n);
+  let mSumSq = 0;
+  for (let i = 0; i < n; i++) {
+    const val = normalInv((i + 1 - 0.375) / (n + 0.25));
+    m[i] = val;
+    mSumSq += val * val;
+  }
+
+  const sqrtM = Math.sqrt(mSumSq);
+  const u = 1 / Math.sqrt(n);
+  const a: number[] = new Array(n).fill(0);
+
+  const evalPoly = (coeffs: number[], x: number) =>
+    coeffs.reduce((acc, c) => acc * x + c, 0);
+
+  const cN = m[n - 1] / sqrtM;
+  const aN = evalPoly([-2.706056, 4.434685, -2.071190, -0.147981, 0.221157, cN], u);
+  a[n - 1] = aN;
+  a[0] = -aN;
+
+  let phi = 1;
+  let startIdx = 1;
+  let endIdx = n - 2;
+
+  if (n >= 6) {
+    const cNm1 = m[n - 2] / sqrtM;
+    const aNm1 = evalPoly([-3.582633, 5.682633, -1.752461, -0.293762, 0.042981, cNm1], u);
+    a[n - 2] = aNm1;
+    a[1] = -aNm1;
+    phi = (mSumSq - 2 * m[n - 1] * m[n - 1] - 2 * m[n - 2] * m[n - 2]) /
+      Math.max(1e-12, 1 - 2 * aN * aN - 2 * aNm1 * aNm1);
+    startIdx = 2;
+    endIdx = n - 3;
+  } else {
+    phi = (mSumSq - 2 * m[n - 1] * m[n - 1]) / Math.max(1e-12, 1 - 2 * aN * aN);
+  }
+
+  const sqrtPhi = Math.sqrt(Math.max(1e-12, phi));
+  for (let i = startIdx; i <= endIdx; i++) {
+    a[i] = m[i] / sqrtPhi;
+  }
+
+  let b = 0;
+  for (let i = 0; i < n; i++) {
+    b += a[i] * sorted[i];
+  }
+
+  const w = Math.min(1, Math.max(0, (b * b) / ss));
+  const oneMinusW = Math.max(1e-12, 1 - w);
+
+  let z = 0;
+  if (n <= 11) {
+    const gamma = 0.459 * n - 2.273;
+    const lnDiff = Math.log(oneMinusW);
+    if (gamma - lnDiff <= 1e-12) {
+      return { w, p: 0.00001 };
+    }
+    const y = -Math.log(gamma - lnDiff);
+    const mu = -0.0006714 * n * n * n + 0.025054 * n * n - 0.39978 * n + 0.544;
+    const sigma = Math.exp(-0.0020322 * n * n * n + 0.062767 * n * n - 0.77857 * n + 1.3822);
+    z = (y - mu) / sigma;
+  } else {
+    const lnN = Math.log(n);
+    const y = Math.log(oneMinusW);
+    const mu = -1.5861 - 0.31082 * lnN - 0.083751 * lnN * lnN + 0.0038915 * lnN * lnN * lnN;
+    const sigma = Math.exp(-0.4803 - 0.082676 * lnN + 0.0030302 * lnN * lnN);
+    z = (y - mu) / sigma;
+  }
+
+  const p = Math.max(0.00001, Math.min(1, 1 - normalCdf(z)));
+  return { w, p };
+}
+
 function computeAssumptions(
   points: DataPoint3D[],
   diagnostics: PointDiagnostic[],
@@ -721,7 +834,42 @@ function computeAssumptions(
   const bpP = chi2PValue(bpChi2, bpDf);
   const spreadCorr = pearsonCorr(yHats, absResiduals);
 
-  // 3. LOESS curves for Residuals vs Fitted and Scale-Location
+  // 3. Normality of residuals: Shapiro-Wilk, skewness, excess kurtosis, and Q-Q points
+  const { w: shapiroW, p: shapiroP } = computeShapiroWilk(residuals);
+  const meanRes = residuals.reduce((a, b) => a + b, 0) / Math.max(1, n);
+  const varRes = n > 1
+    ? residuals.reduce((a, r) => a + Math.pow(r - meanRes, 2), 0) / (n - 1)
+    : 1;
+  const sdRes = Math.sqrt(Math.max(1e-12, varRes));
+
+  let residualSkewness = 0;
+  let residualExcessKurtosis = 0;
+  if (n > 2 && sdRes > 1e-9) {
+    const sum3 = residuals.reduce((a, r) => a + Math.pow((r - meanRes) / sdRes, 3), 0);
+    residualSkewness = (n / ((n - 1) * (n - 2))) * sum3;
+  }
+  if (n > 3 && sdRes > 1e-9) {
+    const sum4 = residuals.reduce((a, r) => a + Math.pow((r - meanRes) / sdRes, 4), 0);
+    const term1 = ((n * (n + 1)) / ((n - 1) * (n - 2) * (n - 3))) * sum4;
+    const term2 = (3 * Math.pow(n - 1, 2)) / ((n - 2) * (n - 3));
+    residualExcessKurtosis = term1 - term2;
+  }
+
+  const qqPoints: QqPoint[] = diagnostics
+    .slice()
+    .sort((a, b) => a.residual - b.residual)
+    .map((d, rankIdx) => ({
+      id: d.id,
+      index: d.index,
+      isCustom: d.isCustom,
+      yHat: d.yHat,
+      y: d.y,
+      residual: d.residual,
+      sampleZ: (d.residual - meanRes) / sdRes,
+      theoreticalZ: normalInv((rankIdx + 1 - 0.375) / (n + 0.25)),
+    }));
+
+  // 4. LOESS curves for Residuals vs Fitted and Scale-Location
   const linearityLoess = computeLoessCurve(yHats, residuals, 22, 0.72);
   const scaleLocationLoess = computeLoessCurve(yHats, sqrtAbsStdResiduals, 22, 0.72);
 
@@ -736,8 +884,14 @@ function computeAssumptions(
     bpP,
     spreadCorr,
     homoscedasticityViolated: bpP < alpha,
+    shapiroW,
+    shapiroP,
+    residualSkewness,
+    residualExcessKurtosis,
+    normalityViolated: shapiroP < alpha,
     linearityLoess,
     scaleLocationLoess,
+    qqPoints,
   };
 }
 

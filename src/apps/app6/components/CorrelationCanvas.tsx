@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CorrelationConfig, CorrelationResults, DataPoint } from '../types';
 import { AXIS_MAX, AXIS_MIN, formatNum, solveVennNormalizedDistance } from '../utils/statistics';
 import { MathFormula } from '../../../components/MathFormula';
@@ -72,13 +72,133 @@ export const CorrelationCanvas: React.FC<CorrelationCanvasProps> = ({
     return { svgX: transformed.x, svgY: transformed.y };
   };
 
+  // Animated display state for smooth OLS line & cloud transitions
+  const [animState, setAnimState] = useState(() => ({
+    intercept: results.intercept,
+    slope: results.slope,
+    meanX: results.meanX,
+    meanY: results.meanY,
+    coords: new Map<string, { x: number; y: number }>(
+      points.map((p) => [p.id, { x: p.x, y: p.y }])
+    ),
+  }));
+  const animRef = useRef(animState);
+  animRef.current = animState;
+  const prevRandomOrderRef = useRef<{ x: number; y: number }[]>(
+    points.filter((p) => !p.isCustom).map((p) => ({ x: p.x, y: p.y }))
+  );
+
+  useEffect(() => {
+    const targetIntercept = results.intercept;
+    const targetSlope = results.slope;
+    const targetMeanX = results.meanX;
+    const targetMeanY = results.meanY;
+
+    // Seed initial coords for any brand-new points without jumping from (0, 0)
+    const prevCoords = animRef.current.coords;
+    const prevRandom = prevRandomOrderRef.current;
+    let rndIdx = 0;
+    const workingCoords = new Map<string, { x: number; y: number }>();
+
+    for (const p of points) {
+      const existing = prevCoords.get(p.id);
+      if (existing) {
+        workingCoords.set(p.id, { ...existing });
+      } else if (!p.isCustom && rndIdx < prevRandom.length) {
+        workingCoords.set(p.id, { ...prevRandom[rndIdx] });
+      } else {
+        workingCoords.set(p.id, { x: p.x, y: p.y });
+      }
+      if (!p.isCustom) rndIdx++;
+    }
+
+    prevRandomOrderRef.current = points
+      .filter((p) => !p.isCustom)
+      .map((p) => ({ x: p.x, y: p.y }));
+
+    // Keep pointer drag instantaneous (zero lag)
+    if (draggingId) {
+      const snapped = {
+        intercept: targetIntercept,
+        slope: targetSlope,
+        meanX: targetMeanX,
+        meanY: targetMeanY,
+        coords: new Map(points.map((p) => [p.id, { x: p.x, y: p.y }])),
+      };
+      animRef.current = snapped;
+      setAnimState(snapped);
+      return;
+    }
+
+    let frameId = 0;
+    let lastNow = performance.now();
+    const LAMBDA = 7.5;
+
+    const step = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+      lastNow = now;
+      const alpha = 1 - Math.exp(-LAMBDA * dt);
+
+      const cur = animRef.current;
+      const nextIntercept = cur.intercept + (targetIntercept - cur.intercept) * alpha;
+      const nextSlope = cur.slope + (targetSlope - cur.slope) * alpha;
+      const nextMeanX = cur.meanX + (targetMeanX - cur.meanX) * alpha;
+      const nextMeanY = cur.meanY + (targetMeanY - cur.meanY) * alpha;
+
+      const nextCoords = new Map<string, { x: number; y: number }>();
+      let maxPointDiff = 0;
+      for (const p of points) {
+        const c = workingCoords.get(p.id) ?? { x: p.x, y: p.y };
+        const nx = c.x + (p.x - c.x) * alpha;
+        const ny = c.y + (p.y - c.y) * alpha;
+        workingCoords.set(p.id, { x: nx, y: ny });
+        nextCoords.set(p.id, { x: nx, y: ny });
+        const diff = Math.abs(p.x - nx) + Math.abs(p.y - ny);
+        if (diff > maxPointDiff) maxPointDiff = diff;
+      }
+
+      const lineDiff =
+        Math.abs(targetIntercept - nextIntercept) +
+        Math.abs(targetSlope - nextSlope) * 40 +
+        Math.abs(targetMeanX - nextMeanX) +
+        Math.abs(targetMeanY - nextMeanY);
+
+      if (lineDiff < 0.01 && maxPointDiff < 0.03) {
+        const settled = {
+          intercept: targetIntercept,
+          slope: targetSlope,
+          meanX: targetMeanX,
+          meanY: targetMeanY,
+          coords: new Map(points.map((p) => [p.id, { x: p.x, y: p.y }])),
+        };
+        animRef.current = settled;
+        setAnimState(settled);
+        return;
+      }
+
+      const updated = {
+        intercept: nextIntercept,
+        slope: nextSlope,
+        meanX: nextMeanX,
+        meanY: nextMeanY,
+        coords: nextCoords,
+      };
+      animRef.current = updated;
+      setAnimState(updated);
+      frameId = requestAnimationFrame(step);
+    };
+
+    frameId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frameId);
+  }, [points, results.intercept, results.slope, results.meanX, results.meanY, draggingId]);
+
   // Fixed grid ticks for [0, 100]
   const ticks = [0, 20, 40, 60, 80, 100];
 
-  // Clipped OLS Best-Fit Line segment inside [domainMin, domainMax]^2
+  // Clipped OLS Best-Fit Line segment inside [domainMin, domainMax]^2 (using animated parameters)
   const regressionSegment = useMemo(() => {
     if (points.length < 2) return null;
-    const { slope, intercept } = results;
+    const { slope, intercept } = animState;
     const candidates: { x: number; y: number }[] = [];
 
     // Left & right edges
@@ -109,7 +229,7 @@ export const CorrelationCanvas: React.FC<CorrelationCanvasProps> = ({
       p1: candidates[0],
       p2: candidates[candidates.length - 1],
     };
-  }, [points.length, results, domainMin, domainMax]);
+  }, [points.length, animState.intercept, animState.slope, domainMin, domainMax]);
 
   // Plot click -> add custom point
   const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
@@ -369,9 +489,9 @@ export const CorrelationCanvas: React.FC<CorrelationCanvasProps> = ({
               {points.length >= 2 && (
                 <g opacity="0.45">
                   <line
-                    x1={xScale(results.meanX)}
+                    x1={xScale(animState.meanX)}
                     y1={margin.top}
-                    x2={xScale(results.meanX)}
+                    x2={xScale(animState.meanX)}
                     y2={margin.top + plotHeight}
                     stroke="#8d9da6"
                     strokeDasharray="3 3"
@@ -379,9 +499,9 @@ export const CorrelationCanvas: React.FC<CorrelationCanvasProps> = ({
                   />
                   <line
                     x1={margin.left}
-                    y1={yScale(results.meanY)}
+                    y1={yScale(animState.meanY)}
                     x2={margin.left + plotWidth}
-                    y2={yScale(results.meanY)}
+                    y2={yScale(animState.meanY)}
                     stroke="#8d9da6"
                     strokeDasharray="3 3"
                     strokeWidth="1"
@@ -392,14 +512,15 @@ export const CorrelationCanvas: React.FC<CorrelationCanvasProps> = ({
               {/* Residuals (vertical lines from point to fitted value) */}
               {config.showResiduals &&
                 points.map((p) => {
-                  const yHat = results.intercept + results.slope * p.x;
+                  const pos = animState.coords.get(p.id) ?? p;
+                  const yHat = animState.intercept + animState.slope * pos.x;
                   const clampedYHat = Math.max(domainMin, Math.min(domainMax, yHat));
                   return (
                     <line
                       key={`res-${p.id}`}
-                      x1={xScale(p.x)}
-                      y1={yScale(p.y)}
-                      x2={xScale(p.x)}
+                      x1={xScale(pos.x)}
+                      y1={yScale(pos.y)}
+                      x2={xScale(pos.x)}
                       y2={yScale(clampedYHat)}
                       stroke={p.isCustom ? '#e28b1f' : '#94a3b8'}
                       strokeWidth={p.isCustom ? '1.6' : '1.1'}
@@ -422,60 +543,66 @@ export const CorrelationCanvas: React.FC<CorrelationCanvasProps> = ({
                 />
               )}
 
-              {/* Random Sample Points (move dynamically with r slider) */}
+              {/* Random Sample Points (move dynamically with r slider & resample) */}
               {points
                 .filter((p) => !p.isCustom)
-                .map((p) => (
-                  <circle
-                    key={p.id}
-                    cx={xScale(p.x)}
-                    cy={yScale(p.y)}
-                    r={hoveredPoint?.id === p.id ? 6 : 4.6}
-                    fill="#344b57"
-                    fillOpacity="0.86"
-                    stroke="#ffffff"
-                    strokeWidth="1.2"
-                    onMouseEnter={() => setHoveredPoint(p)}
-                    onMouseLeave={() => setHoveredPoint(null)}
-                    className="cursor-default"
-                  />
-                ))}
+                .map((p) => {
+                  const pos = animState.coords.get(p.id) ?? p;
+                  return (
+                    <circle
+                      key={p.id}
+                      cx={xScale(pos.x)}
+                      cy={yScale(pos.y)}
+                      r={hoveredPoint?.id === p.id ? 6 : 4.6}
+                      fill="#344b57"
+                      fillOpacity="0.86"
+                      stroke="#ffffff"
+                      strokeWidth="1.2"
+                      onMouseEnter={() => setHoveredPoint(p)}
+                      onMouseLeave={() => setHoveredPoint(null)}
+                      className="cursor-default"
+                    />
+                  );
+                })}
 
               {/* User Custom Points (click-added, draggable, click-to-remove) */}
               {points
                 .filter((p) => p.isCustom)
-                .map((p) => (
-                  <g key={p.id}>
-                    <circle
-                      cx={xScale(p.x)}
-                      cy={yScale(p.y)}
-                      r={11}
-                      fill="transparent"
-                      onPointerDown={(e) => handleCustomPointerDown(e, p.id)}
-                      onMouseEnter={() => setHoveredPoint(p)}
-                      onMouseLeave={() => setHoveredPoint(null)}
-                      className="cursor-grab active:cursor-grabbing"
-                    />
-                    <circle
-                      cx={xScale(p.x)}
-                      cy={yScale(p.y)}
-                      r={draggingId === p.id || hoveredPoint?.id === p.id ? 7.8 : 6.5}
-                      fill="#e28b1f"
-                      stroke="#ffffff"
-                      strokeWidth="2"
-                      pointerEvents="none"
-                    />
-                    <circle
-                      cx={xScale(p.x)}
-                      cy={yScale(p.y)}
-                      r={draggingId === p.id || hoveredPoint?.id === p.id ? 9.5 : 8}
-                      fill="none"
-                      stroke="#7c4306"
-                      strokeWidth="1"
-                      pointerEvents="none"
-                    />
-                  </g>
-                ))}
+                .map((p) => {
+                  const pos = animState.coords.get(p.id) ?? p;
+                  return (
+                    <g key={p.id}>
+                      <circle
+                        cx={xScale(pos.x)}
+                        cy={yScale(pos.y)}
+                        r={11}
+                        fill="transparent"
+                        onPointerDown={(e) => handleCustomPointerDown(e, p.id)}
+                        onMouseEnter={() => setHoveredPoint(p)}
+                        onMouseLeave={() => setHoveredPoint(null)}
+                        className="cursor-grab active:cursor-grabbing"
+                      />
+                      <circle
+                        cx={xScale(pos.x)}
+                        cy={yScale(pos.y)}
+                        r={draggingId === p.id || hoveredPoint?.id === p.id ? 7.8 : 6.5}
+                        fill="#e28b1f"
+                        stroke="#ffffff"
+                        strokeWidth="2"
+                        pointerEvents="none"
+                      />
+                      <circle
+                        cx={xScale(pos.x)}
+                        cy={yScale(pos.y)}
+                        r={draggingId === p.id || hoveredPoint?.id === p.id ? 9.5 : 8}
+                        fill="none"
+                        stroke="#7c4306"
+                        strokeWidth="1"
+                        pointerEvents="none"
+                      />
+                    </g>
+                  );
+                })}
 
               {/* Axes ticks & labels */}
               {ticks.map((t) => (

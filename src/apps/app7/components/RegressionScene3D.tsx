@@ -82,8 +82,109 @@ export const RegressionScene3D: React.FC<RegressionScene3DProps> = ({
     isSoftwareGl?: boolean;
   }>({});
 
+  const animDataRef = useRef<{
+    b0: number;
+    b1: number;
+    b2: number;
+    targetB0: number;
+    targetB1: number;
+    targetB2: number;
+    coords: Map<string, { x1: number; x2: number; y: number }>;
+    targetCoords: Map<string, { x1: number; x2: number; y: number }>;
+    prevRandomOrder: { x1: number; x2: number; y: number }[];
+    initialized: boolean;
+    animating: boolean;
+  }>({
+    b0: 0,
+    b1: 0,
+    b2: 0,
+    targetB0: 0,
+    targetB1: 0,
+    targetB2: 0,
+    coords: new Map(),
+    targetCoords: new Map(),
+    prevRandomOrder: [],
+    initialized: false,
+    animating: false,
+  });
+
+  const syncAnimationTargets = (snap: boolean) => {
+    const curAnalysis = propsRef.current.analysis;
+    const diags = curAnalysis.diagnostics;
+    const m2 = curAnalysis.model2;
+    const targetB0 = m2.interceptB0;
+    const targetB1 = m2.predictors[0]?.b ?? 0;
+    const targetB2 = m2.predictors[1]?.b ?? 0;
+
+    const anim = animDataRef.current;
+    const nextTargetCoords = new Map<string, { x1: number; x2: number; y: number }>();
+    const nextWorkingCoords = new Map<string, { x1: number; x2: number; y: number }>();
+
+    if (!anim.initialized || snap) {
+      for (const d of diags) {
+        const pt = { x1: d.x1, x2: d.x2, y: d.y };
+        nextTargetCoords.set(d.id, pt);
+        nextWorkingCoords.set(d.id, { ...pt });
+      }
+      anim.b0 = targetB0;
+      anim.b1 = targetB1;
+      anim.b2 = targetB2;
+      anim.targetB0 = targetB0;
+      anim.targetB1 = targetB1;
+      anim.targetB2 = targetB2;
+      anim.coords = nextWorkingCoords;
+      anim.targetCoords = nextTargetCoords;
+      anim.prevRandomOrder = diags
+        .filter((d) => !d.isCustom)
+        .map((d) => ({ x1: d.x1, x2: d.x2, y: d.y }));
+      anim.initialized = true;
+      anim.animating = false;
+      return;
+    }
+
+    let rndIdx = 0;
+    let maxPtDiff = 0;
+    for (const d of diags) {
+      const targetPt = { x1: d.x1, x2: d.x2, y: d.y };
+      nextTargetCoords.set(d.id, targetPt);
+
+      const existing = anim.coords.get(d.id);
+      let startPt: { x1: number; x2: number; y: number };
+      if (existing) {
+        startPt = { ...existing };
+      } else if (!d.isCustom && rndIdx < anim.prevRandomOrder.length) {
+        startPt = { ...anim.prevRandomOrder[rndIdx] };
+      } else {
+        startPt = { ...targetPt };
+      }
+      nextWorkingCoords.set(d.id, startPt);
+
+      const diff =
+        Math.abs(targetPt.x1 - startPt.x1) +
+        Math.abs(targetPt.x2 - startPt.x2) +
+        Math.abs(targetPt.y - startPt.y);
+      if (diff > maxPtDiff) maxPtDiff = diff;
+      if (!d.isCustom) rndIdx++;
+    }
+
+    anim.targetB0 = targetB0;
+    anim.targetB1 = targetB1;
+    anim.targetB2 = targetB2;
+    anim.coords = nextWorkingCoords;
+    anim.targetCoords = nextTargetCoords;
+    anim.prevRandomOrder = diags
+      .filter((d) => !d.isCustom)
+      .map((d) => ({ x1: d.x1, x2: d.x2, y: d.y }));
+
+    const planeDiff =
+      Math.abs(targetB0 - anim.b0) +
+      Math.abs(targetB1 - anim.b1) * 40 +
+      Math.abs(targetB2 - anim.b2) * 40;
+    anim.animating = planeDiff >= 0.01 || maxPtDiff >= 0.03;
+  };
+
   // Rebuild 3D data geometry (points, plane, residuals) without recreating WebGL context
-  const rebuildDataScene = () => {
+  const rebuildDataScene = (triggerRender = true) => {
     const { dynamicGroup, requestRender } = sceneRefs.current;
     if (!dynamicGroup) return;
 
@@ -105,6 +206,7 @@ export const RegressionScene3D: React.FC<RegressionScene3DProps> = ({
     const { config: curConfig, analysis: curAnalysis } = propsRef.current;
     const diags = curAnalysis.diagnostics;
     const count = diags.length;
+    const anim = animDataRef.current;
 
     // 1. Instanced data spheres
     if (count > 0) {
@@ -116,14 +218,15 @@ export const RegressionScene3D: React.FC<RegressionScene3DProps> = ({
       const instMesh = new THREE.InstancedMesh(sphereGeo, sphereMat, count);
       instMesh.frustumCulled = false;
 
-      const haloItems: PointDiagnostic[] = [];
+      const haloPositions: { x1: number; x2: number; y: number }[] = [];
 
       for (let i = 0; i < count; i++) {
         const d = diags[i];
+        const pos = anim.coords.get(d.id) ?? d;
         const isHigh = curConfig.highlightInfluential && d.isInfluential;
         const scale = d.isCustom ? 1.38 : isHigh ? 1.35 : 1.0;
 
-        _dummy.position.set(toWorld(d.x1), toWorld(d.y), toWorld(d.x2));
+        _dummy.position.set(toWorld(pos.x1), toWorld(pos.y), toWorld(pos.x2));
         _dummy.scale.setScalar(scale);
         _dummy.updateMatrix();
         instMesh.setMatrixAt(i, _dummy.matrix);
@@ -138,7 +241,7 @@ export const RegressionScene3D: React.FC<RegressionScene3DProps> = ({
         instMesh.setColorAt(i, _color);
 
         if (isHigh) {
-          haloItems.push(d);
+          haloPositions.push({ x1: pos.x1, x2: pos.x2, y: pos.y });
         }
       }
 
@@ -149,7 +252,7 @@ export const RegressionScene3D: React.FC<RegressionScene3DProps> = ({
       sceneRefs.current.pointsMesh = instMesh;
 
       // Influential point highlight rings
-      if (haloItems.length > 0) {
+      if (haloPositions.length > 0) {
         const ringGeo = new THREE.SphereGeometry(0.27, 16, 12);
         const ringMat = new THREE.MeshBasicMaterial({
           color: 0xdc2626,
@@ -157,10 +260,10 @@ export const RegressionScene3D: React.FC<RegressionScene3DProps> = ({
           transparent: true,
           opacity: 0.55,
         });
-        const haloMesh = new THREE.InstancedMesh(ringGeo, ringMat, haloItems.length);
+        const haloMesh = new THREE.InstancedMesh(ringGeo, ringMat, haloPositions.length);
         haloMesh.frustumCulled = false;
-        haloItems.forEach((d, idx) => {
-          _dummy.position.set(toWorld(d.x1), toWorld(d.y), toWorld(d.x2));
+        haloPositions.forEach((pos, idx) => {
+          _dummy.position.set(toWorld(pos.x1), toWorld(pos.y), toWorld(pos.x2));
           _dummy.scale.setScalar(1);
           _dummy.updateMatrix();
           haloMesh.setMatrixAt(idx, _dummy.matrix);
@@ -179,9 +282,9 @@ export const RegressionScene3D: React.FC<RegressionScene3DProps> = ({
 
     // 2. OLS Regression Plane (strictly flat plane clipped geometrically against Y in [0, 100])
     const m2 = curAnalysis.model2;
-    const b0 = m2.interceptB0;
-    const b1 = m2.predictors[0]?.b ?? 0;
-    const b2 = m2.predictors[1]?.b ?? 0;
+    const b0 = anim.initialized ? anim.b0 : m2.interceptB0;
+    const b1 = anim.initialized ? anim.b1 : (m2.predictors[0]?.b ?? 0);
+    const b2 = anim.initialized ? anim.b2 : (m2.predictors[1]?.b ?? 0);
 
     if (curConfig.showPlane) {
       interface PlanePt {
@@ -339,10 +442,12 @@ export const RegressionScene3D: React.FC<RegressionScene3DProps> = ({
 
       for (let i = 0; i < count; i++) {
         const d = diags[i];
-        const wx = toWorld(d.x1);
-        const wz = toWorld(d.x2);
-        const wy = toWorld(d.y);
-        const wyHat = toWorld(Math.max(0, Math.min(100, d.yHat)));
+        const pos = anim.coords.get(d.id) ?? d;
+        const animYHat = b0 + b1 * pos.x1 + b2 * pos.x2;
+        const wx = toWorld(pos.x1);
+        const wz = toWorld(pos.x2);
+        const wy = toWorld(pos.y);
+        const wyHat = toWorld(Math.max(0, Math.min(100, animYHat)));
 
         resPositions[i * 6] = wx;
         resPositions[i * 6 + 1] = wy;
@@ -381,7 +486,9 @@ export const RegressionScene3D: React.FC<RegressionScene3DProps> = ({
       dynamicGroup.add(resLines);
     }
 
-    requestRender?.();
+    if (triggerRender) {
+      requestRender?.();
+    }
   };
 
   // Initialize Three.js WebGL scene once
@@ -577,6 +684,45 @@ export const RegressionScene3D: React.FC<RegressionScene3DProps> = ({
         lastTime = now;
 
         let animating = false;
+        const anim = animDataRef.current;
+        if (anim.animating) {
+          if (isSoftwareGl) {
+            syncAnimationTargets(true);
+            rebuildDataScene(false);
+          } else {
+            const LAMBDA = 7.5;
+            anim.b0 = THREE.MathUtils.damp(anim.b0, anim.targetB0, LAMBDA, delta);
+            anim.b1 = THREE.MathUtils.damp(anim.b1, anim.targetB1, LAMBDA, delta);
+            anim.b2 = THREE.MathUtils.damp(anim.b2, anim.targetB2, LAMBDA, delta);
+
+            let maxPtDiff = 0;
+            anim.coords.forEach((curPt, id) => {
+              const targetPt = anim.targetCoords.get(id);
+              if (!targetPt) return;
+              curPt.x1 = THREE.MathUtils.damp(curPt.x1, targetPt.x1, LAMBDA, delta);
+              curPt.x2 = THREE.MathUtils.damp(curPt.x2, targetPt.x2, LAMBDA, delta);
+              curPt.y = THREE.MathUtils.damp(curPt.y, targetPt.y, LAMBDA, delta);
+              const diff =
+                Math.abs(targetPt.x1 - curPt.x1) +
+                Math.abs(targetPt.x2 - curPt.x2) +
+                Math.abs(targetPt.y - curPt.y);
+              if (diff > maxPtDiff) maxPtDiff = diff;
+            });
+
+            const planeDiff =
+              Math.abs(anim.targetB0 - anim.b0) +
+              Math.abs(anim.targetB1 - anim.b1) * 40 +
+              Math.abs(anim.targetB2 - anim.b2) * 40;
+
+            if (planeDiff < 0.01 && maxPtDiff < 0.03) {
+              syncAnimationTargets(true);
+            } else {
+              animating = true;
+            }
+            rebuildDataScene(false);
+          }
+        }
+
         const targetPos = sceneRefs.current.cameraTargetPos;
         if (targetPos) {
           if (isSoftwareGl) {
@@ -719,8 +865,8 @@ export const RegressionScene3D: React.FC<RegressionScene3DProps> = ({
     });
     resizeObserver.observe(mountEl);
 
-    rebuildDataScene();
-    requestRender();
+    syncAnimationTargets(true);
+    rebuildDataScene(true);
 
     return () => {
       disposed = true;
@@ -747,7 +893,8 @@ export const RegressionScene3D: React.FC<RegressionScene3DProps> = ({
 
   // Re-build points, plane, residuals whenever data/config changes
   useEffect(() => {
-    rebuildDataScene();
+    syncAnimationTargets(Boolean(sceneRefs.current.isSoftwareGl));
+    rebuildDataScene(true);
   }, [
     analysis,
     config.showPlane,

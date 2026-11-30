@@ -5,7 +5,7 @@
 
 export type RegressionMode = 'simple' | 'multiple';
 export type CooksRule = '0.5' | '1.0' | '4_df';
-export type AssumptionPattern = 'standard' | 'nonlinear' | 'heteroscedastic';
+export type AssumptionPattern = 'standard' | 'nonlinear' | 'heteroscedastic' | 'skewed_residuals';
 
 export interface LatentPoint3D {
   id: string;
@@ -112,6 +112,17 @@ export interface LoessPoint {
   y: number;
 }
 
+export interface QqPoint {
+  id: string;
+  index: number;
+  isCustom: boolean;
+  yHat: number;
+  y: number;
+  residual: number;
+  sampleZ: number;
+  theoreticalZ: number;
+}
+
 export interface AssumptionDiagnostics {
   resetF: number;
   resetDf1: number;
@@ -123,8 +134,14 @@ export interface AssumptionDiagnostics {
   bpP: number;
   spreadCorr: number;
   homoscedasticityViolated: boolean;
+  shapiroW: number;
+  shapiroP: number;
+  residualSkewness: number;
+  residualExcessKurtosis: number;
+  normalityViolated: boolean;
   linearityLoess: LoessPoint[];
   scaleLocationLoess: LoessPoint[];
+  qqPoints: QqPoint[];
 }
 
 export interface RegressionAnalysis {

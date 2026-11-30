@@ -250,6 +250,16 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
               <feGaussianBlur stdDeviation="4.5" result="blur" />
               <feComposite in="SourceGraphic" in2="blur" operator="over" />
             </filter>
+
+            <clipPath id="topPlotClip">
+              <rect
+                x={margin.left}
+                y={topPlot.top}
+                width={plotWidth}
+                height={topPlot.height}
+                rx="8"
+              />
+            </clipPath>
           </defs>
 
           {/* ====================================================================
@@ -309,17 +319,19 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
             })}
 
             {/* Population Theoretical Area & Curve (CRIDM NAVY #344b57) */}
-            {popAreaD && <path d={popAreaD} fill="url(#popAreaGrad)" />}
-            {popPathD && (
-              <path
-                d={popPathD}
-                fill="none"
-                stroke="#344b57"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            )}
+            <g clipPath="url(#topPlotClip)">
+              {popAreaD && <path d={popAreaD} fill="url(#popAreaGrad)" />}
+              {popPathD && (
+                <path
+                  d={popPathD}
+                  fill="none"
+                  stroke="#344b57"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              )}
+            </g>
 
             {/* Population Mean Vertical Line (μ) in #344b57 */}
             {population.mean >= minX && population.mean <= maxX && (
@@ -363,42 +375,44 @@ export const CltCanvas: React.FC<CltCanvasProps> = ({
             })}
 
             {/* Sampled animated observations on top plot (#344b57) */}
-            {(animationPhase === 'sampling' || animationPhase === 'averaging') &&
-              animatedPoints.map((pt, idx) => {
-                return (
-                  <g key={`anim-pt-${idx}`} style={{ opacity: pt.opacity }}>
-                    <line
-                      x1={pt.currentX}
-                      y1={pt.currentY}
-                      x2={pt.currentX}
-                      y2={topPlot.bottom}
-                      stroke="#344b57"
-                      strokeWidth="1"
-                      strokeDasharray="2 2"
-                      opacity="0.35"
-                    />
-                    <circle
-                      cx={pt.currentX}
-                      cy={pt.currentY}
-                      r={sampleSizeN > 40 ? 3 : sampleSizeN > 15 ? 4.5 : 6}
-                      fill="#344b57"
-                      stroke="#ffffff"
-                      strokeWidth="1.5"
-                      filter="url(#softGlow)"
-                    />
-                    {sampleSizeN <= 10 && (
-                      <text
-                        x={pt.currentX}
-                        y={pt.currentY - 8}
-                        textAnchor="middle"
-                        className="text-[9px] font-bold fill-[#1f2d35] font-mono"
-                      >
-                        {formatNum(pt.value, 1)}
-                      </text>
-                    )}
-                  </g>
-                );
-              })}
+            <g clipPath="url(#topPlotClip)">
+              {(animationPhase === 'sampling' || animationPhase === 'averaging') &&
+                animatedPoints.map((pt, idx) => {
+                  return (
+                    <g key={`anim-pt-${idx}`} style={{ opacity: pt.opacity }}>
+                      <line
+                        x1={pt.currentX}
+                        y1={pt.currentY}
+                        x2={pt.currentX}
+                        y2={topPlot.bottom}
+                        stroke="#344b57"
+                        strokeWidth="1"
+                        strokeDasharray="2 2"
+                        opacity="0.35"
+                      />
+                      <circle
+                        cx={pt.currentX}
+                        cy={pt.currentY}
+                        r={sampleSizeN > 40 ? 3 : sampleSizeN > 15 ? 4.5 : 6}
+                        fill="#344b57"
+                        stroke="#ffffff"
+                        strokeWidth="1.5"
+                        filter="url(#softGlow)"
+                      />
+                      {sampleSizeN <= 10 && (
+                        <text
+                          x={pt.currentX}
+                          y={pt.currentY - 8}
+                          textAnchor="middle"
+                          className="text-[9px] font-bold fill-[#1f2d35] font-mono"
+                        >
+                          {formatNum(pt.value, 1)}
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
+            </g>
 
             {/* Merged Mean point indicator on top plot during averaging */}
             {animationPhase === 'averaging' && currentSampleMean !== null && (

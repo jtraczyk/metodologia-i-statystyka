@@ -3,11 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { HypothesisConfig, HypothesisCalculations, ObservedSample } from '../types';
-import { formatNum } from '../utils/statistics';
+import { formatNum, normalPdf, tPdf } from '../utils/statistics';
 import { MathFormula } from '../../../components/MathFormula';
-import { Info, HelpCircle, CheckCircle2, AlertTriangle, Eye, Sparkles } from 'lucide-react';
+import { Info, Eye } from 'lucide-react';
 
 interface HypothesisCanvasProps {
   config: HypothesisConfig;
@@ -16,6 +16,7 @@ interface HypothesisCanvasProps {
 }
 
 type HoverAreaType = 'alpha' | 'beta' | 'power' | 'h0' | 'h1' | 'sample' | 'crit';
+type XScaleMode = 'statistic' | 'effect';
 
 interface TooltipData {
   type: HoverAreaType;
@@ -35,9 +36,11 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeHover, setActiveHover] = useState<HoverAreaType | null>(null);
   const [mousePos, setMousePos] = useState<{ x: number; y: number } | null>(null);
+  const [xScaleMode, setXScaleMode] = useState<XScaleMode>('statistic');
 
-  const { criticalValues, nonCentralityParam, alphaActual, beta, power, h0Distribution, h1Distribution } = calculations;
+  const { criticalValues, nonCentralityParam, alphaActual, beta, power, df, se } = calculations;
   const { testType, direction, cohensD, nPerGroup, showObservedSample } = config;
+  const isEffectScale = xScaleMode === 'effect';
 
   // ViewBox coordinates
   const svgWidth = 860;
@@ -46,13 +49,52 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
   const plotWidth = svgWidth - margin.left - margin.right;
   const plotHeight = svgHeight - margin.top - margin.bottom;
 
-  // Domain X
-  const xMin = Math.min(-4.0, nonCentralityParam - 3.8);
-  const xMax = Math.max(5.5, nonCentralityParam + 4.2);
+  // Map test-statistic value (t / z) to active display X-axis coordinate
+  const toDisplayX = (tVal: number) => (isEffectScale ? tVal * se : tVal);
+
+  // Domain X: fixed on effect scale (independent of nPerGroup) so H0=0 and H1=d stay stationary
+  const xMin = isEffectScale ? -1.9 : Math.min(-4.0, nonCentralityParam - 3.8);
+  const xMax = isEffectScale ? Math.max(2.6, cohensD + 1.5) : Math.max(5.5, nonCentralityParam + 4.2);
   const xScale = (x: number) => margin.left + ((x - xMin) / (xMax - xMin)) * plotWidth;
 
-  // Domain Y
-  const yMax = 0.44;
+  // Density evaluators on the active X-axis scale (preserving unit integral under curve)
+  const evalH0Pdf = (x: number) => {
+    const tVal = isEffectScale ? x / se : x;
+    const base = testType === 'z-test' ? normalPdf(tVal) : tPdf(tVal, df);
+    return isEffectScale ? base / se : base;
+  };
+
+  const evalH1Pdf = (x: number) => {
+    const tVal = (isEffectScale ? x / se : x) - nonCentralityParam;
+    const base = testType === 'z-test' ? normalPdf(tVal) : tPdf(tVal, df);
+    return isEffectScale ? base / se : base;
+  };
+
+  // Sample dense points for smooth curves even when n = 200 on the effect scale
+  const { displayH0Points, displayH1Points, yMax } = useMemo(() => {
+    const steps = 420;
+    const dx = (xMax - xMin) / steps;
+    const h0Pts: { x: number; y: number }[] = [];
+    const h1Pts: { x: number; y: number }[] = [];
+    let peak = 0;
+
+    for (let i = 0; i <= steps; i++) {
+      const x = xMin + i * dx;
+      const y0 = evalH0Pdf(x);
+      const y1 = evalH1Pdf(x);
+      if (y0 > peak) peak = y0;
+      if (y1 > peak) peak = y1;
+      h0Pts.push({ x, y: y0 });
+      h1Pts.push({ x, y: y1 });
+    }
+
+    return {
+      displayH0Points: h0Pts,
+      displayH1Points: h1Pts,
+      yMax: isEffectScale ? Math.max(peak * 1.16, 0.5) : 0.44,
+    };
+  }, [xMin, xMax, isEffectScale, se, testType, df, nonCentralityParam]);
+
   const yScale = (y: number) => margin.top + plotHeight - (y / yMax) * plotHeight;
   const yZero = yScale(0);
 
@@ -63,59 +105,71 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
       .join(' ');
   };
 
-  // Generate filled area under curve for a slice of X [xStart, xEnd]
-  const generateAreaPath = (points: { x: number; y: number }[], filterFn: (x: number) => boolean) => {
-    const filtered = points.filter((p) => filterFn(p.x));
-    if (filtered.length < 2) return '';
+  // Generate exact filled area under PDF over [regionStart, regionEnd]
+  const generateExactAreaPath = (evalPdf: (x: number) => number, regionStart: number, regionEnd: number) => {
+    const start = Math.max(xMin, regionStart);
+    const end = Math.min(xMax, regionEnd);
+    if (end - start <= 1e-6) return '';
 
-    const first = filtered[0];
-    const last = filtered[filtered.length - 1];
-
-    let path = `M ${xScale(first.x).toFixed(2)} ${yZero}`;
-    filtered.forEach((p) => {
-      path += ` L ${xScale(p.x).toFixed(2)} ${yScale(p.y).toFixed(2)}`;
-    });
-    path += ` L ${xScale(last.x).toFixed(2)} ${yZero} Z`;
+    const areaSteps = 140;
+    const dx = (end - start) / areaSteps;
+    let path = `M ${xScale(start).toFixed(2)} ${yZero}`;
+    for (let i = 0; i <= areaSteps; i++) {
+      const x = start + i * dx;
+      path += ` L ${xScale(x).toFixed(2)} ${yScale(evalPdf(x)).toFixed(2)}`;
+    }
+    path += ` L ${xScale(end).toFixed(2)} ${yZero} Z`;
     return path;
   };
 
+  const critUpperDisplay = criticalValues.upper !== undefined ? toDisplayX(criticalValues.upper) : undefined;
+  const critLowerDisplay = criticalValues.lower !== undefined ? toDisplayX(criticalValues.lower) : undefined;
+  const h1CenterDisplay = isEffectScale ? cohensD : nonCentralityParam;
+
   // Alpha region under H0
-  const alphaUpperPath = criticalValues.upper !== undefined
-    ? generateAreaPath(h0Distribution.points, (x) => x >= (criticalValues.upper ?? 999))
+  const alphaUpperPath = critUpperDisplay !== undefined
+    ? generateExactAreaPath(evalH0Pdf, critUpperDisplay, xMax)
     : '';
-  const alphaLowerPath = criticalValues.lower !== undefined
-    ? generateAreaPath(h0Distribution.points, (x) => x <= (criticalValues.lower ?? -999))
+  const alphaLowerPath = critLowerDisplay !== undefined
+    ? generateExactAreaPath(evalH0Pdf, xMin, critLowerDisplay)
     : '';
 
   // Beta region under H1 (acceptance region of H0)
-  const betaPath = generateAreaPath(h1Distribution.points, (x) => {
+  const betaPath = (() => {
     if (direction === 'two-sided') {
-      const lower = criticalValues.lower ?? -999;
-      const upper = criticalValues.upper ?? 999;
-      return x >= lower && x <= upper;
+      return generateExactAreaPath(evalH1Pdf, critLowerDisplay ?? xMin, critUpperDisplay ?? xMax);
     } else if (direction === 'greater') {
-      const upper = criticalValues.upper ?? 999;
-      return x <= upper;
+      return generateExactAreaPath(evalH1Pdf, xMin, critUpperDisplay ?? xMax);
     } else {
-      const lower = criticalValues.lower ?? -999;
-      return x >= lower;
+      return generateExactAreaPath(evalH1Pdf, critLowerDisplay ?? xMin, xMax);
     }
-  });
+  })();
 
   // Power region (1 - beta) under H1 (rejection region of H0)
-  const powerUpperPath = criticalValues.upper !== undefined
-    ? generateAreaPath(h1Distribution.points, (x) => x >= (criticalValues.upper ?? 999))
+  const powerUpperPath = critUpperDisplay !== undefined
+    ? generateExactAreaPath(evalH1Pdf, critUpperDisplay, xMax)
     : '';
-  const powerLowerPath = criticalValues.lower !== undefined
-    ? generateAreaPath(h1Distribution.points, (x) => x <= (criticalValues.lower ?? -999))
+  const powerLowerPath = critLowerDisplay !== undefined
+    ? generateExactAreaPath(evalH1Pdf, xMin, critLowerDisplay)
     : '';
 
   // X-axis ticks
   const xTicks: number[] = [];
-  const startTick = Math.ceil(xMin);
-  const endTick = Math.floor(xMax);
-  for (let t = startTick; t <= endTick; t += 1) {
-    xTicks.push(t);
+  if (isEffectScale) {
+    const step = 0.5;
+    const startTick = Math.ceil(xMin / step) * step;
+    const endTick = Math.floor(xMax / step) * step;
+    for (let t = startTick; t <= endTick + 1e-9; t += step) {
+      xTicks.push(Math.round(t * 100) / 100);
+    }
+  } else {
+    const span = xMax - xMin;
+    const step = span > 14 ? 2 : 1;
+    const startTick = Math.ceil(xMin / step) * step;
+    const endTick = Math.floor(xMax / step) * step;
+    for (let t = startTick; t <= endTick; t += step) {
+      xTicks.push(t);
+    }
   }
 
   // Handle mouse moves for floating tooltip
@@ -127,6 +181,8 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
       y: e.clientY - rect.top,
     });
   };
+
+  const sampleDisplayX = observedSample ? toDisplayX(observedSample.testStatistic) : 0;
 
   // Detailed didactic tooltips for each interactive region
   const getTooltipData = (type: HoverAreaType): TooltipData => {
@@ -142,8 +198,8 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
             'Czerwony obszar pod krzywą H₀. Oznacza ryzyko fałszywego alarmu – badacz uzna, że efekt istnieje, mimo że w populacji średnie są równe.',
           consequence:
             'Wartości krytyczne odcinające ten obszar: ' +
-            (criticalValues.lower !== undefined ? `lewa = ${formatNum(criticalValues.lower, 2)}, ` : '') +
-            (criticalValues.upper !== undefined ? `prawa = +${formatNum(criticalValues.upper, 2)}` : ''),
+            (critLowerDisplay !== undefined ? `lewa = ${formatNum(critLowerDisplay, 2)}, ` : '') +
+            (critUpperDisplay !== undefined ? `prawa = +${formatNum(critUpperDisplay, 2)}` : ''),
         };
       case 'beta':
         return {
@@ -156,8 +212,9 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
             'Bursztynowo-pomarańczowy obszar pod krzywą H₁ leżący w strefie nieodrzucenia H₀. Oznacza przeoczenie rzeczywistego efektu d = ' +
             formatNum(cohensD, 2) +
             '.',
-          consequence:
-            'Zwiększenie liczebności próby N lub wielkości efektu natychmiast zmniejsza ten obszar, przesuwając masę rozkładu H₁ w prawo.',
+          consequence: isEffectScale
+            ? 'Zwiększenie n zwęża oba rozkłady wokół stałych środków (0 oraz d), zmniejszając ich nakładanie się i obszar β.'
+            : 'Zwiększenie liczebności próby n lub wielkości efektu d natychmiast zmniejsza ten obszar, przesuwając masę rozkładu H₁ w prawo.',
         };
       case 'power':
         return {
@@ -177,11 +234,16 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
         return {
           type: 'h0',
           title: 'Rozkład teoretyczny przy hipotezie zerowej H₀',
-          badge: 'μ = 0 (δ = 0)',
+          badge: isEffectScale ? 'd = 0' : 'μ = 0 (δ = 0)',
           badgeColor: 'bg-[#f4f4f5] text-[#52525b] border-[#d4d4d8]',
-          value: testType === 'z-test' ? 'Rozkład normalny N(0, 1)' : `Rozkład t-Studenta (df = ${calculations.df})`,
-          description:
-            'Szara krzywa reprezentująca rozkład statystyki testowej przy założeniu, że w populacji nie ma żadnej różnicy między badanymi grupami.',
+          value: isEffectScale
+            ? `Środek = 0, SE = √(2/n) = ${formatNum(se, 3)}`
+            : testType === 'z-test'
+            ? 'Rozkład normalny N(0, 1)'
+            : `Rozkład t-Studenta (df = ${df})`,
+          description: isEffectScale
+            ? 'Szara krzywa estymowanej różnicy średnich d przy założeniu, że w populacji różnica wynosi 0. Jej szerokość wyznacza błąd standardowy SE.'
+            : 'Szara krzywa reprezentująca rozkład statystyki testowej przy założeniu, że w populacji nie ma żadnej różnicy między badanymi grupami.',
           consequence:
             'Obejmuje obszar prawidłowej akceptacji (1 - α) oraz ogony błędu I rodzaju (α).',
         };
@@ -189,26 +251,30 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
         return {
           type: 'h1',
           title: 'Rozkład teoretyczny przy hipotezie alternatywnej H₁',
-          badge: `δ = ${formatNum(nonCentralityParam, 2)}`,
+          badge: isEffectScale ? `d = ${formatNum(cohensD, 2)}` : `δ = ${formatNum(nonCentralityParam, 2)}`,
           badgeColor: 'bg-[#f4f4f5] text-[#3f3f46] border-[#d4d4d8]',
           value: `Wielkość efektu d = ${formatNum(cohensD, 2)}, n = ${nPerGroup} na grupę`,
-          description:
-            'Ciemnoszara krzywa przesunięta o parametr niecentralności δ = d · √(n/2). Dzieli się na obszar błędu β oraz moc testu (1 - β).',
-          consequence:
-            'Im większy efekt d lub liczebność próby N, tym dalej rozkład H₁ przesuwa się w prawo od H₀.',
+          description: isEffectScale
+            ? `Ciemnoszara krzywa wycentrowana w stałej wartości d = ${formatNum(cohensD, 2)}. Wraz ze wzrostem n rozkład zwęża się (SE = ${formatNum(se, 3)}), zamiast przesuwać na osi.`
+            : 'Ciemnoszara krzywa przesunięta o parametr niecentralności δ = d · √(n/2). Dzieli się na obszar błędu β oraz moc testu (1 - β).',
+          consequence: isEffectScale
+            ? 'Środki H₀ (0) i H₁ (d) są niezależne od n — rosnące n zwiększa precyzję (węższa krzywa).'
+            : 'Im większy efekt d lub liczebność próby n, tym dalej rozkład H₁ przesuwa się w prawo od H₀.',
         };
       case 'sample':
         return {
           type: 'sample',
           title: 'Zaobserwowana próba empiryczna (Eksperyment)',
           badge: observedSample
-            ? `${testType === 'z-test' ? 'z' : 't'}ₒᵦₛ = ${formatNum(observedSample.testStatistic, 2)}`
+            ? isEffectScale
+              ? `dₒᵦₛ = ${formatNum(sampleDisplayX, 2)}`
+              : `${testType === 'z-test' ? 'z' : 't'}ₒᵦₛ = ${formatNum(observedSample.testStatistic, 2)}`
             : 'Próba',
           badgeColor: 'bg-[#eff6ff] text-[#1e40af] border-[#93c5fd]',
           value: observedSample ? `Wartość p = ${formatNum(observedSample.pValue, 4)}` : '–',
           description: observedSample?.isSignificant
-            ? `Wynik istotny statystycznie (p < ${alphaActual}). Statystyka testowa wpadła w obszar krytyczny odrzucenia H₀!`
-            : `Wynik nieistotny statystycznie (p ≥ ${alphaActual}). Statystyka testowa wpadła w strefę nieodrzucenia H₀.`,
+            ? `Wynik istotny statystycznie (p < ${alphaActual}). Próba wpadła w obszar krytyczny odrzucenia H₀!`
+            : `Wynik nieistotny statystycznie (p ≥ ${alphaActual}). Próba wpadła w strefę nieodrzucenia H₀.`,
           consequence:
             observedSample
               ? `Różnica średnich w próbie: Δx̄ = ${formatNum(observedSample.diffMean, 2)} (x̄₁=${formatNum(observedSample.group1Mean, 2)}, x̄₂=${formatNum(observedSample.group2Mean, 2)}).`
@@ -218,17 +284,26 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
         return {
           type: 'crit',
           title: 'Wartość krytyczna odcięcia istotności',
-          badge: criticalValues.upper ? `±${formatNum(criticalValues.upper, 2)}` : 'Kryterium',
+          badge: critUpperDisplay !== undefined ? `±${formatNum(critUpperDisplay, 2)}` : 'Kryterium',
           badgeColor: 'bg-[#fef2f2] text-[#b91c1c] border-[#fca5a5]',
           value: `Granica przy poziomie α = ${alphaActual}`,
-          description:
-            'Pionowa linia rozgraniczająca strefę decyzji: po lewej stronie brak podstaw do odrzucenia H₀, po prawej stronie odrzucenie H₀.',
-          consequence: 'Jeśli zaobserwowane t_obs przekroczy tę linię, test jest statystycznie istotny (p < α).',
+          description: isEffectScale
+            ? `Pionowa linia na skali efektu (d_kryt = ${testType === 'z-test' ? 'z' : 't'}_kryt · SE). Przy większym n próg wymaganej różnicy zbliża się do zera.`
+            : 'Pionowa linia rozgraniczająca strefę decyzji: po lewej stronie brak podstaw do odrzucenia H₀, po prawej stronie odrzucenie H₀.',
+          consequence: 'Jeśli zaobserwowany wynik przekroczy tę linię, test jest statystycznie istotny (p < α).',
         };
     }
   };
 
   const activeTooltip = activeHover ? getTooltipData(activeHover) : null;
+
+  // Avoid overlapping H0 and H1 center badges when H1 is close to 0
+  const centerGapPx = Math.abs(xScale(h1CenterDisplay) - xScale(0));
+  const badgesAreClose = cohensD > 0 && centerGapPx < 78;
+  const h0BadgeX = badgesAreClose ? xScale(0) - 68 : xScale(0) - 34;
+  const h1BadgeX = badgesAreClose ? xScale(h1CenterDisplay) : xScale(h1CenterDisplay) - 40;
+  const clampedSampleX = Math.min(Math.max(xScale(sampleDisplayX), margin.left), margin.left + plotWidth);
+  const clampedSampleBadgeX = Math.min(Math.max(clampedSampleX - 46, margin.left), margin.left + plotWidth - 92);
 
   return (
     <div
@@ -351,13 +426,61 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
         </div>
       </div>
 
-      {/* 2. MAIN SVG CANVAS WITH HARMONIZED CRIDM + ANOVA2x2 COLORS & HOVER DETECTIONS */}
+      {/* 2. MAIN SVG CANVAS WITH X-AXIS SCALE TOGGLE */}
       <div className="relative w-full overflow-hidden rounded-xl bg-[#fafbfc] border border-[#cfd8dd]">
+        {/* Axis Scale Switcher Bar */}
+        <div className="px-3 py-2 bg-[#f4f6f7] border-b border-[#dfe5e8] flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px] font-bold text-[#455a66] uppercase tracking-wider mr-1">
+              Oś X:
+            </span>
+            <div className="inline-flex p-0.5 rounded-lg bg-[#e8edf0] border border-[#cfd8dd]">
+              <button
+                type="button"
+                onClick={() => setXScaleMode('statistic')}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                  xScaleMode === 'statistic'
+                    ? 'bg-white text-[#1f2d35] shadow-2xs'
+                    : 'text-[#5a6c77] hover:text-[#1f2d35]'
+                }`}
+              >
+                Statystyka testowa ({testType === 'z-test' ? 'z' : 't'})
+              </button>
+              <button
+                type="button"
+                onClick={() => setXScaleMode('effect')}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                  xScaleMode === 'effect'
+                    ? 'bg-white text-[#1f2d35] shadow-2xs'
+                    : 'text-[#5a6c77] hover:text-[#1f2d35]'
+                }`}
+              >
+                Różnica średnich (d)
+              </button>
+            </div>
+          </div>
+          <span className="text-[11px] text-[#5a6c77] font-medium">
+            {isEffectScale
+              ? 'Środki H₀ (0) i H₁ (d) są stałe — rosnące n zwęża rozkłady'
+              : 'Jednostki błędu SE — rosnące n przesuwa H₁ do δ = d·√(n/2)'}
+          </span>
+        </div>
+
         <svg
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
           className="w-full h-auto select-none"
           style={{ maxHeight: '430px' }}
         >
+          <defs>
+            <clipPath id="hypothesisPlotClip">
+              <rect
+                x={margin.left}
+                y={margin.top}
+                width={plotWidth}
+                height={plotHeight}
+              />
+            </clipPath>
+          </defs>
           {/* Grid lines */}
           {xTicks.map((tick) => (
             <line
@@ -468,7 +591,8 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
 
           {/* H0 Distribution Curve (centered at 0, neutral medium grey) */}
           <path
-            d={generateLinePath(h0Distribution.points)}
+            d={generateLinePath(displayH0Points)}
+            clipPath="url(#hypothesisPlotClip)"
             fill="none"
             stroke="#71717a"
             strokeWidth={activeHover === 'h0' ? '3.5' : '2.5'}
@@ -477,9 +601,10 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
             className="cursor-pointer transition-all duration-200"
           />
 
-          {/* H1 Distribution Curve (centered at delta, neutral dark grey) */}
+          {/* H1 Distribution Curve (centered at delta or d, neutral dark grey) */}
           <path
-            d={generateLinePath(h1Distribution.points)}
+            d={generateLinePath(displayH1Points)}
+            clipPath="url(#hypothesisPlotClip)"
             fill="none"
             stroke="#3f3f46"
             strokeWidth={activeHover === 'h1' ? '3.5' : '2.5'}
@@ -488,7 +613,7 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
             className="cursor-pointer transition-all duration-200"
           />
 
-          {/* Center Line for H0 (μ = 0) */}
+          {/* Center Line for H0 (μ = 0 / d = 0) */}
           <g
             onMouseEnter={() => setActiveHover('h0')}
             onMouseLeave={() => setActiveHover(null)}
@@ -504,7 +629,7 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
               strokeDasharray="4 3"
             />
             <rect
-              x={xScale(0) - 34}
+              x={h0BadgeX}
               y={margin.top + 2}
               width="68"
               height="18"
@@ -512,34 +637,34 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
               fill="#71717a"
             />
             <text
-              x={xScale(0)}
+              x={h0BadgeX + 34}
               y={margin.top + 14}
               textAnchor="middle"
               fill="#FFFFFF"
               fontSize="10"
               fontWeight="700"
             >
-              H₀ (μ=0)
+              {isEffectScale ? 'H₀ (d=0)' : 'H₀ (μ=0)'}
             </text>
           </g>
 
-          {/* Center Line for H1 (δ) */}
+          {/* Center Line for H1 (δ or d) */}
           <g
             onMouseEnter={() => setActiveHover('h1')}
             onMouseLeave={() => setActiveHover(null)}
             className="cursor-pointer"
           >
             <line
-              x1={xScale(nonCentralityParam)}
+              x1={xScale(h1CenterDisplay)}
               y1={margin.top + 16}
-              x2={xScale(nonCentralityParam)}
+              x2={xScale(h1CenterDisplay)}
               y2={yZero}
               stroke="#3f3f46"
               strokeWidth="1.5"
               strokeDasharray="4 3"
             />
             <rect
-              x={xScale(nonCentralityParam) - 40}
+              x={h1BadgeX}
               y={margin.top + 2}
               width="80"
               height="18"
@@ -547,37 +672,39 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
               fill="#3f3f46"
             />
             <text
-              x={xScale(nonCentralityParam)}
+              x={h1BadgeX + 40}
               y={margin.top + 14}
               textAnchor="middle"
               fill="#FFFFFF"
               fontSize="10"
               fontWeight="700"
             >
-              H₁ (δ={formatNum(nonCentralityParam, 2)})
+              {isEffectScale
+                ? `H₁ (d=${formatNum(cohensD, 2)})`
+                : `H₁ (δ=${formatNum(nonCentralityParam, 2)})`}
             </text>
           </g>
 
           {/* ======================================================== */}
           {/* CRITICAL VALUE LINES                                      */}
           {/* ======================================================== */}
-          {criticalValues.upper !== undefined && (
+          {critUpperDisplay !== undefined && (
             <g
               onMouseEnter={() => setActiveHover('crit')}
               onMouseLeave={() => setActiveHover(null)}
               className="cursor-pointer"
             >
               <line
-                x1={xScale(criticalValues.upper)}
+                x1={xScale(critUpperDisplay)}
                 y1={margin.top + 22}
-                x2={xScale(criticalValues.upper)}
+                x2={xScale(critUpperDisplay)}
                 y2={yZero}
                 stroke="#dc2626"
                 strokeWidth="2"
                 strokeDasharray="5 3"
               />
               <rect
-                x={xScale(criticalValues.upper) - 32}
+                x={xScale(critUpperDisplay) - 32}
                 y={margin.top + 22}
                 width="64"
                 height="18"
@@ -585,7 +712,7 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
                 fill="#dc2626"
               />
               <text
-                x={xScale(criticalValues.upper)}
+                x={xScale(critUpperDisplay)}
                 y={margin.top + 34}
                 textAnchor="middle"
                 fill="#FFFFFF"
@@ -593,28 +720,28 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
                 fontWeight="700"
                 fontFamily="monospace"
               >
-                +{formatNum(criticalValues.upper, 2)}
+                +{formatNum(critUpperDisplay, 2)}
               </text>
             </g>
           )}
 
-          {criticalValues.lower !== undefined && (
+          {critLowerDisplay !== undefined && (
             <g
               onMouseEnter={() => setActiveHover('crit')}
               onMouseLeave={() => setActiveHover(null)}
               className="cursor-pointer"
             >
               <line
-                x1={xScale(criticalValues.lower)}
+                x1={xScale(critLowerDisplay)}
                 y1={margin.top + 22}
-                x2={xScale(criticalValues.lower)}
+                x2={xScale(critLowerDisplay)}
                 y2={yZero}
                 stroke="#dc2626"
                 strokeWidth="2"
                 strokeDasharray="5 3"
               />
               <rect
-                x={xScale(criticalValues.lower) - 32}
+                x={xScale(critLowerDisplay) - 32}
                 y={margin.top + 22}
                 width="64"
                 height="18"
@@ -622,7 +749,7 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
                 fill="#dc2626"
               />
               <text
-                x={xScale(criticalValues.lower)}
+                x={xScale(critLowerDisplay)}
                 y={margin.top + 34}
                 textAnchor="middle"
                 fill="#FFFFFF"
@@ -630,13 +757,13 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
                 fontWeight="700"
                 fontFamily="monospace"
               >
-                {formatNum(criticalValues.lower, 2)}
+                {formatNum(critLowerDisplay, 2)}
               </text>
             </g>
           )}
 
           {/* ======================================================== */}
-          {/* OBSERVED SAMPLE POINTER (t_obs or z_obs in ANOVA2x2 Cobalt) */}
+          {/* OBSERVED SAMPLE POINTER (t_obs, z_obs or d_obs)          */}
           {/* ======================================================== */}
           {showObservedSample && observedSample && (
             <g
@@ -645,9 +772,9 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
               className="cursor-pointer transition-all duration-300"
             >
               <line
-                x1={xScale(observedSample.testStatistic)}
+                x1={clampedSampleX}
                 y1={margin.top}
-                x2={xScale(observedSample.testStatistic)}
+                x2={clampedSampleX}
                 y2={yZero}
                 stroke="#2563eb"
                 strokeWidth="2.5"
@@ -655,15 +782,15 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
               {/* Pointer Triangle */}
               <polygon
                 points={`
-                  ${xScale(observedSample.testStatistic) - 6},${margin.top - 2}
-                  ${xScale(observedSample.testStatistic) + 6},${margin.top - 2}
-                  ${xScale(observedSample.testStatistic)},${margin.top + 7}
+                  ${clampedSampleX - 6},${margin.top - 2}
+                  ${clampedSampleX + 6},${margin.top - 2}
+                  ${clampedSampleX},${margin.top + 7}
                 `}
                 fill="#2563eb"
               />
               {/* Badge for observed statistic */}
               <rect
-                x={xScale(observedSample.testStatistic) - 46}
+                x={clampedSampleBadgeX}
                 y={margin.top - 24}
                 width="92"
                 height="21"
@@ -673,7 +800,7 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
                 strokeWidth="1"
               />
               <text
-                x={xScale(observedSample.testStatistic)}
+                x={clampedSampleBadgeX + 46}
                 y={margin.top - 10}
                 textAnchor="middle"
                 fill="#FFFFFF"
@@ -681,7 +808,7 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
                 fontWeight="800"
                 fontFamily="monospace"
               >
-                {testType === 'z-test' ? 'z' : 't'}ₒᵦₛ = {formatNum(observedSample.testStatistic, 2)}
+                {isEffectScale ? 'd' : testType === 'z-test' ? 'z' : 't'}ₒᵦₛ = {formatNum(sampleDisplayX, 2)}
               </text>
             </g>
           )}
@@ -698,7 +825,7 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
                 fontFamily="monospace"
                 fontWeight="500"
               >
-                {tick}
+                {isEffectScale ? formatNum(tick, 1) : tick}
               </text>
             </g>
           ))}
@@ -712,7 +839,9 @@ export const HypothesisCanvas: React.FC<HypothesisCanvasProps> = ({
             fontSize="12"
             fontWeight="600"
           >
-            Statystyka testowa ({testType === 'z-test' ? 'Wartość z' : `Wartość t (df=${calculations.df})`})
+            {isEffectScale
+              ? `Standaryzowana różnica średnich d (SE = ${formatNum(se, 3)}, n = ${nPerGroup}/grupę)`
+              : `Statystyka testowa (${testType === 'z-test' ? 'Wartość z' : `Wartość t (df=${df})`})`}
           </text>
         </svg>
 

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PointDiagnostic, RegressionAnalysis, RegressionConfig } from '../types';
 import { AXIS_MAX, AXIS_MIN, formatNum } from '../utils/statistics';
 import { MathFormula } from '../../../components/MathFormula';
@@ -67,10 +67,126 @@ export const RegressionScatter2D: React.FC<RegressionScatter2DProps> = ({
   };
 
   const model1 = analysis.model1;
-  const intercept = model1.interceptB0;
-  const slope = model1.predictors[0]?.b ?? 0;
+  const targetIntercept = model1.interceptB0;
+  const targetSlope = model1.predictors[0]?.b ?? 0;
+
+  // Animated display state for smooth OLS line & cloud transitions
+  const [animState, setAnimState] = useState(() => ({
+    intercept: targetIntercept,
+    slope: targetSlope,
+    meanX1: analysis.meanX1,
+    meanY: analysis.meanY,
+    coords: new Map<string, { x1: number; y: number }>(
+      analysis.diagnostics.map((d) => [d.id, { x1: d.x1, y: d.y }])
+    ),
+  }));
+  const animRef = useRef(animState);
+  animRef.current = animState;
+  const prevRandomOrderRef = useRef<{ x1: number; y: number }[]>(
+    analysis.diagnostics.filter((d) => !d.isCustom).map((d) => ({ x1: d.x1, y: d.y }))
+  );
+
+  useEffect(() => {
+    const diags = analysis.diagnostics;
+    const prevCoords = animRef.current.coords;
+    const prevRandom = prevRandomOrderRef.current;
+    let rndIdx = 0;
+    const workingCoords = new Map<string, { x1: number; y: number }>();
+
+    for (const d of diags) {
+      const existing = prevCoords.get(d.id);
+      if (existing) {
+        workingCoords.set(d.id, { ...existing });
+      } else if (!d.isCustom && rndIdx < prevRandom.length) {
+        workingCoords.set(d.id, { ...prevRandom[rndIdx] });
+      } else {
+        workingCoords.set(d.id, { x1: d.x1, y: d.y });
+      }
+      if (!d.isCustom) rndIdx++;
+    }
+
+    prevRandomOrderRef.current = diags
+      .filter((d) => !d.isCustom)
+      .map((d) => ({ x1: d.x1, y: d.y }));
+
+    // Keep pointer drag instantaneous (zero lag)
+    if (draggingId) {
+      const snapped = {
+        intercept: targetIntercept,
+        slope: targetSlope,
+        meanX1: analysis.meanX1,
+        meanY: analysis.meanY,
+        coords: new Map(diags.map((d) => [d.id, { x1: d.x1, y: d.y }])),
+      };
+      animRef.current = snapped;
+      setAnimState(snapped);
+      return;
+    }
+
+    let frameId = 0;
+    let lastNow = performance.now();
+    const LAMBDA = 7.5;
+
+    const step = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+      lastNow = now;
+      const alpha = 1 - Math.exp(-LAMBDA * dt);
+
+      const cur = animRef.current;
+      const nextIntercept = cur.intercept + (targetIntercept - cur.intercept) * alpha;
+      const nextSlope = cur.slope + (targetSlope - cur.slope) * alpha;
+      const nextMeanX1 = cur.meanX1 + (analysis.meanX1 - cur.meanX1) * alpha;
+      const nextMeanY = cur.meanY + (analysis.meanY - cur.meanY) * alpha;
+
+      const nextCoords = new Map<string, { x1: number; y: number }>();
+      let maxPointDiff = 0;
+      for (const d of diags) {
+        const c = workingCoords.get(d.id) ?? { x1: d.x1, y: d.y };
+        const nx1 = c.x1 + (d.x1 - c.x1) * alpha;
+        const ny = c.y + (d.y - c.y) * alpha;
+        workingCoords.set(d.id, { x1: nx1, y: ny });
+        nextCoords.set(d.id, { x1: nx1, y: ny });
+        const diff = Math.abs(d.x1 - nx1) + Math.abs(d.y - ny);
+        if (diff > maxPointDiff) maxPointDiff = diff;
+      }
+
+      const lineDiff =
+        Math.abs(targetIntercept - nextIntercept) +
+        Math.abs(targetSlope - nextSlope) * 40 +
+        Math.abs(analysis.meanX1 - nextMeanX1) +
+        Math.abs(analysis.meanY - nextMeanY);
+
+      if (lineDiff < 0.01 && maxPointDiff < 0.03) {
+        const settled = {
+          intercept: targetIntercept,
+          slope: targetSlope,
+          meanX1: analysis.meanX1,
+          meanY: analysis.meanY,
+          coords: new Map(diags.map((d) => [d.id, { x1: d.x1, y: d.y }])),
+        };
+        animRef.current = settled;
+        setAnimState(settled);
+        return;
+      }
+
+      const updated = {
+        intercept: nextIntercept,
+        slope: nextSlope,
+        meanX1: nextMeanX1,
+        meanY: nextMeanY,
+        coords: nextCoords,
+      };
+      animRef.current = updated;
+      setAnimState(updated);
+      frameId = requestAnimationFrame(step);
+    };
+
+    frameId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frameId);
+  }, [analysis.diagnostics, targetIntercept, targetSlope, analysis.meanX1, analysis.meanY, draggingId]);
 
   const regressionSegment = useMemo(() => {
+    const { intercept, slope } = animState;
     const candidates: { x: number; y: number }[] = [];
     const yAtMin = intercept + slope * domainMin;
     if (yAtMin >= domainMin && yAtMin <= domainMax) candidates.push({ x: domainMin, y: yAtMin });
@@ -86,7 +202,7 @@ export const RegressionScatter2D: React.FC<RegressionScatter2DProps> = ({
     if (candidates.length < 2) return null;
     candidates.sort((a, b) => a.x - b.x);
     return { p1: candidates[0], p2: candidates[candidates.length - 1] };
-  }, [intercept, slope, domainMin, domainMax]);
+  }, [animState.intercept, animState.slope, domainMin, domainMax]);
 
   const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
     if (draggingId) return;
@@ -214,9 +330,9 @@ export const RegressionScatter2D: React.FC<RegressionScatter2DProps> = ({
           {/* Mean hairlines */}
           <g opacity="0.45">
             <line
-              x1={xScale(analysis.meanX1)}
+              x1={xScale(animState.meanX1)}
               y1={margin.top}
-              x2={xScale(analysis.meanX1)}
+              x2={xScale(animState.meanX1)}
               y2={margin.top + plotHeight}
               stroke="#8d9da6"
               strokeDasharray="3 3"
@@ -224,9 +340,9 @@ export const RegressionScatter2D: React.FC<RegressionScatter2DProps> = ({
             />
             <line
               x1={margin.left}
-              y1={yScale(analysis.meanY)}
+              y1={yScale(animState.meanY)}
               x2={margin.left + plotWidth}
-              y2={yScale(analysis.meanY)}
+              y2={yScale(animState.meanY)}
               stroke="#8d9da6"
               strokeDasharray="3 3"
               strokeWidth="1"
@@ -236,13 +352,15 @@ export const RegressionScatter2D: React.FC<RegressionScatter2DProps> = ({
           {/* Residuals */}
           {config.showResiduals &&
             analysis.diagnostics.map((d) => {
-              const clampedYHat = Math.max(domainMin, Math.min(domainMax, d.yHat));
+              const pos = animState.coords.get(d.id) ?? d;
+              const animYHat = animState.intercept + animState.slope * pos.x1;
+              const clampedYHat = Math.max(domainMin, Math.min(domainMax, animYHat));
               return (
                 <line
                   key={`res-${d.id}`}
-                  x1={xScale(d.x1)}
-                  y1={yScale(d.y)}
-                  x2={xScale(d.x1)}
+                  x1={xScale(pos.x1)}
+                  y1={yScale(pos.y)}
+                  x2={xScale(pos.x1)}
                   y2={yScale(clampedYHat)}
                   stroke={d.isInfluential && config.highlightInfluential ? '#dc2626' : d.isCustom ? '#e28b1f' : '#94a3b8'}
                   strokeWidth={d.isCustom || (d.isInfluential && config.highlightInfluential) ? '1.8' : '1.1'}
@@ -269,13 +387,14 @@ export const RegressionScatter2D: React.FC<RegressionScatter2DProps> = ({
           {analysis.diagnostics
             .filter((d) => !d.isCustom)
             .map((d) => {
+              const pos = animState.coords.get(d.id) ?? d;
               const isHigh = config.highlightInfluential && d.isInfluential;
               return (
                 <g key={d.id}>
                   {isHigh && (
                     <circle
-                      cx={xScale(d.x1)}
-                      cy={yScale(d.y)}
+                      cx={xScale(pos.x1)}
+                      cy={yScale(pos.y)}
                       r={9}
                       fill="none"
                       stroke="#dc2626"
@@ -283,8 +402,8 @@ export const RegressionScatter2D: React.FC<RegressionScatter2DProps> = ({
                     />
                   )}
                   <circle
-                    cx={xScale(d.x1)}
-                    cy={yScale(d.y)}
+                    cx={xScale(pos.x1)}
+                    cy={yScale(pos.y)}
                     r={hoveredDiag?.id === d.id ? 6.2 : 4.8}
                     fill={isHigh ? '#dc2626' : '#344b57'}
                     fillOpacity="0.88"
@@ -302,12 +421,13 @@ export const RegressionScatter2D: React.FC<RegressionScatter2DProps> = ({
           {analysis.diagnostics
             .filter((d) => d.isCustom)
             .map((d) => {
+              const pos = animState.coords.get(d.id) ?? d;
               const isHigh = config.highlightInfluential && d.isInfluential;
               return (
                 <g key={d.id}>
                   <circle
-                    cx={xScale(d.x1)}
-                    cy={yScale(d.y)}
+                    cx={xScale(pos.x1)}
+                    cy={yScale(pos.y)}
                     r={12}
                     fill="transparent"
                     onPointerDown={(e) => handleCustomPointerDown(e, d.id)}
@@ -317,8 +437,8 @@ export const RegressionScatter2D: React.FC<RegressionScatter2DProps> = ({
                   />
                   {isHigh && (
                     <circle
-                      cx={xScale(d.x1)}
-                      cy={yScale(d.y)}
+                      cx={xScale(pos.x1)}
+                      cy={yScale(pos.y)}
                       r={10.5}
                       fill="none"
                       stroke="#dc2626"
@@ -327,8 +447,8 @@ export const RegressionScatter2D: React.FC<RegressionScatter2DProps> = ({
                     />
                   )}
                   <circle
-                    cx={xScale(d.x1)}
-                    cy={yScale(d.y)}
+                    cx={xScale(pos.x1)}
+                    cy={yScale(pos.y)}
                     r={draggingId === d.id || hoveredDiag?.id === d.id ? 8 : 6.5}
                     fill="#e28b1f"
                     stroke="#ffffff"

@@ -12,6 +12,7 @@ import {
 } from '../types';
 import { formatApaP, formatNum } from '../utils/statistics';
 import { MathFormula } from '../../../components/MathFormula';
+import { ResidualNormalityAnimator } from './ResidualNormalityAnimator';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -56,8 +57,8 @@ export const DiagnosticsDeck: React.FC<DiagnosticsDeckProps> = ({
   const maxAbsRes = Math.max(15, ...resVals.map((r) => Math.abs(r))) * 1.15;
 
   const rWidth = 580;
-  const rHeight = 230;
-  const rMargin = { top: 18, right: 20, bottom: 38, left: 50 };
+  const rHeight = 246;
+  const rMargin = { top: 20, right: 20, bottom: 44, left: 56 };
   const rPlotW = rWidth - rMargin.left - rMargin.right;
   const rPlotH = rHeight - rMargin.top - rMargin.bottom;
 
@@ -94,7 +95,9 @@ export const DiagnosticsDeck: React.FC<DiagnosticsDeckProps> = ({
     : 0;
 
   const anyAssumptionViolated =
-    assumptions.linearityViolated || assumptions.homoscedasticityViolated;
+    assumptions.linearityViolated ||
+    assumptions.homoscedasticityViolated ||
+    assumptions.normalityViolated;
 
   const cooksRuleOptions: { id: CooksRule; label: string }[] = [
     { id: '0.5', label: 'D > 0,5' },
@@ -106,6 +109,7 @@ export const DiagnosticsDeck: React.FC<DiagnosticsDeckProps> = ({
     { id: 'standard', label: 'Dane wzorcowe (liniowe)' },
     { id: 'nonlinear', label: 'Testuj nieliniowość (U)' },
     { id: 'heteroscedastic', label: 'Testuj heteroskedastyczność' },
+    { id: 'skewed_residuals', label: 'Testuj skośność reszt' },
   ];
 
   return (
@@ -116,7 +120,7 @@ export const DiagnosticsDeck: React.FC<DiagnosticsDeckProps> = ({
             Diagnostyka i założenia modelu
           </h3>
           <p className="text-xs text-[#6d7b83]">
-            Wagi <MathFormula math="\beta" />, wkład <MathFormula math="sr^2" />, współliniowość <MathFormula math="\text{VIF}" />, testowanie liniowości i homoskedastyczności oraz Cook’s D
+            Wagi <MathFormula math="\beta" />, wkład <MathFormula math="sr^2" />, współliniowość <MathFormula math="\text{VIF}" />, testowanie liniowości, homoskedastyczności i normalności reszt oraz Cook’s D
           </p>
         </div>
 
@@ -158,7 +162,7 @@ export const DiagnosticsDeck: React.FC<DiagnosticsDeckProps> = ({
           >
             <LineChart className="w-3.5 h-3.5" />
             <span>
-              Liniowość i homosked.{anyAssumptionViolated ? ' (!)' : ''}
+              Założenia modelu{anyAssumptionViolated ? ' (!)' : ''}
             </span>
           </button>
           <button
@@ -404,8 +408,8 @@ export const DiagnosticsDeck: React.FC<DiagnosticsDeckProps> = ({
             </div>
           </div>
 
-          {/* 2 Formal Statistical Test Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          {/* 3 Formal Statistical Test Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {/* Linearity: Ramsey RESET */}
             <div
               className={`p-3.5 rounded-xl border space-y-1.5 tabular-nums ${
@@ -416,22 +420,22 @@ export const DiagnosticsDeck: React.FC<DiagnosticsDeckProps> = ({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-[#1f2d35]">
-                  1. Założenie liniowości (Test RESET Ramseya)
+                  1. Liniowość (RESET Ramseya)
                 </span>
                 {assumptions.linearityViolated ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#b91c1c]">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#b91c1c] shrink-0">
                     <AlertTriangle className="w-3.5 h-3.5" /> Naruszone
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1f5e54]">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1f5e54] shrink-0">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Spełnione
                   </span>
                 )}
               </div>
 
-              <div className="text-sm font-extrabold font-mono text-[#1f2d35]">
+              <div className="text-[13px] font-extrabold font-mono text-[#1f2d35]">
                 <MathFormula
-                  math={`F(${assumptions.resetDf1},\\,${assumptions.resetDf2}) = ${formatNum(assumptions.resetF, 2)},\\quad p\\;${
+                  math={`F(${assumptions.resetDf1},\\,${assumptions.resetDf2}) = ${formatNum(assumptions.resetF, 2)},\\; p\\;${
                     assumptions.resetP < 0.001 ? '< .001' : `= ${formatApaP(assumptions.resetP)}`
                   }`}
                 />
@@ -439,8 +443,8 @@ export const DiagnosticsDeck: React.FC<DiagnosticsDeckProps> = ({
 
               <p className="text-[11px] text-[#455a66] leading-snug">
                 {assumptions.linearityViolated
-                  ? 'Wykryto istotne składniki nieliniowe (ŷ², ŷ³). Sama prosta lub płaszczyzna nie oddaje krzywizny zależności — rozważ model kwadratowy.'
-                  : 'Brak podstaw do odrzucenia liniowości (krzywa LOESS na wykresie reszt powinna układać się blisko poziomej linii e = 0).'}
+                  ? 'Wykryto istotną krzywiznę (ŷ², ŷ³). Prosta lub płaszczyzna nie oddaje kształtu zależności.'
+                  : 'Brak podstaw do odrzucenia liniowości (krzywa LOESS układa się blisko e = 0).'}
               </p>
             </div>
 
@@ -454,34 +458,69 @@ export const DiagnosticsDeck: React.FC<DiagnosticsDeckProps> = ({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-[#1f2d35]">
-                  2. Homoskedastyczność (Test Breuscha–Pagana)
+                  2. Homosked. (Breusch–Pagan)
                 </span>
                 {assumptions.homoscedasticityViolated ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#b91c1c]">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#b91c1c] shrink-0">
                     <AlertTriangle className="w-3.5 h-3.5" /> Naruszone
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1f5e54]">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1f5e54] shrink-0">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Spełnione
                   </span>
                 )}
               </div>
 
-              <div className="text-sm font-extrabold font-mono text-[#1f2d35] flex flex-wrap items-center justify-between gap-2">
+              <div className="text-[13px] font-extrabold font-mono text-[#1f2d35] flex flex-wrap items-center justify-between gap-1">
                 <MathFormula
-                  math={`\\chi^2_{\\text{BP}}(${assumptions.bpDf}) = ${formatNum(assumptions.bpChi2, 2)},\\; p\\;${
+                  math={`\\chi^2(${assumptions.bpDf}) = ${formatNum(assumptions.bpChi2, 2)},\\; p\\;${
                     assumptions.bpP < 0.001 ? '< .001' : `= ${formatApaP(assumptions.bpP)}`
                   }`}
                 />
-                <span className="text-[11px] font-semibold text-[#5a6c77]">
-                  <MathFormula math={`r(\\hat{y}, |e|) = ${formatNum(assumptions.spreadCorr, 2)}`} />
-                </span>
               </div>
 
               <p className="text-[11px] text-[#455a66] leading-snug">
                 {assumptions.homoscedasticityViolated
-                  ? 'Wariancja reszt zmienia się wraz z predyktorami (efekt „lejka”). Błędy standardowe SE B i wartości p mogą być zniekształcone.'
-                  : 'Rozrzut reszt pozostaje zbliżony w całym zakresie wartości przewidywanych ŷ (stała wariancja błędu).'}
+                  ? 'Wariancja reszt zmienia się wzdłuż ŷ („lejek”). Błędy SE B i wartości p mogą być zniekształcone.'
+                  : 'Rozrzut reszt pozostaje zbliżony w całym zakresie prognoz ŷ (stała wariancja błędu).'}
+              </p>
+            </div>
+
+            {/* Normality of Residuals: Shapiro-Wilk */}
+            <div
+              className={`p-3.5 rounded-xl border space-y-1.5 tabular-nums ${
+                assumptions.normalityViolated
+                  ? 'bg-[#fef2f2] border-[#fca5a5]'
+                  : 'bg-[#ecf7f4]/70 border-[#84c5ba]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#1f2d35]">
+                  3. Normalność reszt (Shapiro–Wilk)
+                </span>
+                {assumptions.normalityViolated ? (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#b91c1c] shrink-0">
+                    <AlertTriangle className="w-3.5 h-3.5" /> Naruszone
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1f5e54] shrink-0">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Spełnione
+                  </span>
+                )}
+              </div>
+
+              <div className="text-[13px] font-extrabold font-mono text-[#1f2d35]">
+                <MathFormula
+                  math={`W = ${formatNum(assumptions.shapiroW, 3)},\\; p\\;${
+                    assumptions.shapiroP < 0.001 ? '< .001' : `= ${formatApaP(assumptions.shapiroP)}`
+                  }`}
+                />
+              </div>
+
+              <p className="text-[11px] text-[#455a66] leading-snug">
+                {assumptions.normalityViolated
+                  ? `Rozkład reszt odbiega od normy (skośność = ${formatNum(assumptions.residualSkewness, 2)}). W małych próbach wpływa to na przedziały ufności i testy t/F.`
+                  : `Brak podstaw do odrzucenia normalności reszt (skośność = ${formatNum(assumptions.residualSkewness, 2)}, punkty na wykresie Q–Q blisko linii 45°).`}
               </p>
             </div>
           </div>
@@ -537,20 +576,22 @@ export const DiagnosticsDeck: React.FC<DiagnosticsDeckProps> = ({
                 )}
                 <text
                   x={rMargin.left + rPlotW / 2}
-                  y={rHeight - 8}
+                  y={rHeight - 10}
                   textAnchor="middle"
-                  fontSize="11"
-                  fill="#5a6c77"
+                  fontSize="15"
+                  fontWeight="600"
+                  fill="#344b57"
                 >
                   Wartość przewidywana (ŷ)
                 </text>
                 <text
-                  x={14}
+                  x={18}
                   y={rMargin.top + rPlotH / 2}
                   textAnchor="middle"
-                  fontSize="11"
-                  fill="#5a6c77"
-                  transform={`rotate(-90 14 ${rMargin.top + rPlotH / 2})`}
+                  fontSize="15"
+                  fontWeight="600"
+                  fill="#344b57"
+                  transform={`rotate(-90 18 ${rMargin.top + rPlotH / 2})`}
                 >
                   Reszta (y − ŷ)
                 </text>
@@ -597,26 +638,35 @@ export const DiagnosticsDeck: React.FC<DiagnosticsDeckProps> = ({
                 )}
                 <text
                   x={rMargin.left + rPlotW / 2}
-                  y={rHeight - 8}
+                  y={rHeight - 10}
                   textAnchor="middle"
-                  fontSize="11"
-                  fill="#5a6c77"
+                  fontSize="15"
+                  fontWeight="600"
+                  fill="#344b57"
                 >
                   Wartość przewidywana (ŷ)
                 </text>
                 <text
-                  x={14}
+                  x={18}
                   y={rMargin.top + rPlotH / 2}
                   textAnchor="middle"
-                  fontSize="11"
-                  fill="#5a6c77"
-                  transform={`rotate(-90 14 ${rMargin.top + rPlotH / 2})`}
+                  fontSize="15"
+                  fontWeight="600"
+                  fill="#344b57"
+                  transform={`rotate(-90 18 ${rMargin.top + rPlotH / 2})`}
                 >
                   √|Reszta standaryzowana|
                 </text>
               </svg>
             </div>
           </div>
+
+          {/* Animated Normality of Residuals (Histogram + Normal Bell / Q-Q Plot) */}
+          <ResidualNormalityAnimator
+            diagnostics={analysis.diagnostics}
+            assumptions={assumptions}
+            residualSE={active.residualSE}
+          />
         </div>
       )}
 
@@ -691,20 +741,22 @@ export const DiagnosticsDeck: React.FC<DiagnosticsDeckProps> = ({
 
                 <text
                   x={rMargin.left + rPlotW / 2}
-                  y={rHeight - 8}
+                  y={rHeight - 10}
                   textAnchor="middle"
-                  fontSize="11"
-                  fill="#5a6c77"
+                  fontSize="15"
+                  fontWeight="600"
+                  fill="#344b57"
                 >
                   Wartość przewidywana (ŷ)
                 </text>
                 <text
-                  x={14}
+                  x={18}
                   y={rMargin.top + rPlotH / 2}
                   textAnchor="middle"
-                  fontSize="11"
-                  fill="#5a6c77"
-                  transform={`rotate(-90 14 ${rMargin.top + rPlotH / 2})`}
+                  fontSize="15"
+                  fontWeight="600"
+                  fill="#344b57"
+                  transform={`rotate(-90 18 ${rMargin.top + rPlotH / 2})`}
                 >
                   Reszta (y − ŷ)
                 </text>

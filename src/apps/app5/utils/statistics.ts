@@ -85,10 +85,17 @@ export function normalInv(p: number): number {
   const d3 = 0.001308;
 
   const num = c0 + (c1 + c2 * t) * t;
-  const den = 1 + ((d1 + d2 * t) * t + d3 * t) * t;
-  const z = t - num / den;
+  const den = 1 + (d1 + (d2 + d3 * t) * t) * t;
+  let z = t - num / den;
+  z = isLower ? -z : z;
 
-  return isLower ? -z : z;
+  for (let i = 0; i < 3; i++) {
+    const err = normalCdf(z) - p;
+    const pdf = normalPdf(z);
+    if (Math.abs(err) < 1e-10 || pdf <= 0) break;
+    z -= err / pdf;
+  }
+  return z;
 }
 
 // Student's t PDF
